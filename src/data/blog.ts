@@ -12,6 +12,215 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: 'manutencao-preditiva',
+    title: 'Manutenção Preditiva: O que É, Técnicas e Como Começar com Termografia',
+    excerpt: 'Entenda o que é manutenção preditiva, a diferença para a corretiva e a preventiva, as principais técnicas (termografia, vibração, ultrassom e inspeção visual) e um passo a passo para implantar na sua planta começando pela câmera termográfica.',
+    category: 'Guia Técnico',
+    date: '2026-12-08',
+    readTime: '9 min',
+    image: '/blog/termografia-industrial-manutencao-preditiva.webp',
+    faqs: [
+      {
+        q: 'O que é manutenção preditiva?',
+        a: 'É a manutenção feita com base na condição real do equipamento. Em vez de trocar peças por tempo de uso (preventiva) ou consertar depois da quebra (corretiva), a equipe mede sinais como temperatura, vibração, ruído e desgaste e intervém só quando os dados mostram que a falha está se aproximando.',
+      },
+      {
+        q: 'Qual a diferença entre manutenção corretiva, preventiva e preditiva?',
+        a: 'Corretiva: conserta depois que quebrou. Preventiva: troca ou revisa em intervalos fixos, mesmo que a peça ainda esteja boa. Preditiva: monitora a condição e programa a intervenção no momento certo, evitando tanto a quebra quanto a troca desnecessária.',
+      },
+      {
+        q: 'Quais são as principais técnicas de manutenção preditiva?',
+        a: 'Termografia (temperatura), análise de vibração, ultrassom e câmera acústica (vazamentos e descargas), análise de óleo e inspeção visual remota com boroscópio ou videoscópio (desgaste e corrosão interna sem desmontar).',
+      },
+      {
+        q: 'Por que começar a preditiva pela termografia?',
+        a: 'Porque é rápida, sem contato e cobre muitos ativos de uma vez: painéis elétricos, motores, mancais, acoplamentos, purgadores e isolamentos. Um técnico treinado inspeciona dezenas de pontos por dia, e a imagem térmica já serve como registro para o relatório.',
+      },
+      {
+        q: 'Qual câmera termográfica usar para manutenção preditiva?',
+        a: 'Para painéis e motores, uma câmera com resolução a partir de 160x120 já atende rotas de inspeção. Para subestações, alvos distantes ou laudos mais detalhados, prefira 384x288 ou 640x480, lente intercambiável e software de relatório. A Borotec ajuda a dimensionar o modelo para a sua rota.',
+      },
+      {
+        q: 'De quanto em quanto tempo fazer inspeção termográfica?',
+        a: 'Depende da criticidade. Ativos críticos costumam ser inspecionados mensal ou trimestralmente; instalações elétricas comuns, ao menos uma vez por ano. A ABNT NBR 15763 traz critérios para definir a periodicidade em sistemas elétricos, e muitas seguradoras exigem o laudo anual.',
+      },
+    ],
+    content: `
+Toda planta industrial conhece o custo de uma parada não programada: produção perdida, hora extra, peça comprada às pressas e, às vezes, risco à segurança. A **manutenção preditiva** existe para trocar a surpresa por planejamento. Neste guia você vai entender o que ela é, como se diferencia da corretiva e da preventiva, quais técnicas usar e como começar de forma simples com uma câmera termográfica.
+
+## O que é manutenção preditiva
+
+Manutenção preditiva é a estratégia que acompanha a **condição real** dos equipamentos para prever quando uma falha vai acontecer. Em vez de esperar a quebra ou trocar peças por calendário, a equipe mede sinais que denunciam o desgaste antes dele virar problema: aumento de temperatura, vibração fora do padrão, ruído, perda de espessura, contaminação do óleo.
+
+Quando um desses sinais sai da faixa normal, a intervenção é programada para o melhor momento, com peça em estoque e equipe escalada. O equipamento roda enquanto está saudável e para só quando precisa.
+
+## Corretiva, preventiva e preditiva: qual a diferença
+
+| Tipo | Quando age | Vantagem | Desvantagem |
+|---|---|---|---|
+| Corretiva | Depois da quebra | Nenhum custo antes da falha | Parada inesperada, dano secundário, risco |
+| Preventiva | Em intervalos fixos (horas, meses) | Previsível e fácil de planejar | Troca peças ainda boas e não evita falhas fora do ciclo |
+| Preditiva | Quando a condição indica | Intervém no momento certo, com menos paradas | Exige instrumento, rota de inspeção e pessoal treinado |
+
+Na prática, as três convivem. A preditiva não elimina a preventiva: ela mostra onde a preventiva está exagerada ou insuficiente e reduz o número de corretivas de emergência.
+
+## Principais técnicas de manutenção preditiva
+
+### Termografia
+
+A câmera termográfica mostra a distribuição de temperatura da superfície. Conexões elétricas frouxas, desequilíbrio de fases, sobrecarga, mancais sem lubrificação e falhas de isolamento aparecem como pontos quentes antes de causarem a falha. É a técnica com melhor custo-benefício para começar, porque cobre muitos ativos em pouco tempo. Veja as [câmeras termográficas Borotec](/termografia/).
+
+### Análise de vibração
+
+Indica desbalanceamento, desalinhamento, folgas e defeitos em rolamentos e engrenagens de máquinas rotativas. É complementar à termografia: a vibração costuma alertar mais cedo em rolamentos, enquanto a termografia é imbatível na parte elétrica.
+
+### Ultrassom e câmera acústica
+
+Localizam vazamentos de ar comprimido, gases e vapor, além de descargas parciais em equipamentos elétricos. A câmera acústica mostra na tela de onde vem o som, o que acelera a busca em áreas grandes. Em áreas classificadas, use equipamento certificado, como a [câmera acústica Ex BT-2000](/termografia/linha-at/inspecao-acustica/camera-termografica-acustica-ex-a-prova-de-explosao-bt-2000/).
+
+### Inspeção visual remota (boroscópio e videoscópio)
+
+Permite ver o interior de turbinas, motores, caixas de engrenagem, trocadores de calor e tubulações sem desmontar. Os videoscópios com medição 3D quantificam trincas, corrosão e desgaste, o que transforma a inspeção visual em dado de tendência. Conheça os [boroscópios e videoscópios](/boroscopios/).
+
+### Análise de óleo
+
+Detecta contaminação e partículas de desgaste em redutores, compressores e sistemas hidráulicos. Normalmente é feita por laboratório a partir de amostras coletadas na rota.
+
+## Como começar a preditiva com termografia em 6 passos
+
+**Passo 1 — Liste os ativos críticos:** comece pelos equipamentos cuja parada mais custa: painéis de alimentação, CCMs, transformadores, motores de grande porte, compressores e bombas principais.
+
+**Passo 2 — Monte a rota de inspeção:** defina a ordem dos pontos, as condições de carga (a inspeção elétrica deve ser feita com o circuito em carga) e a frequência de cada ativo.
+
+**Passo 3 — Escolha a câmera certa:** para painéis e motores, uma câmera de entrada já atende. Para subestações, alvos distantes ou relatórios detalhados, maior resolução e lente intercambiável fazem diferença. A [Linha D para inspeção elétrica](/termografia/linha-d/inspecao-eletrica/) foi pensada para essa rotina.
+
+**Passo 4 — Registre a linha de base:** a primeira inspeção serve de referência. A partir dela você compara a evolução de cada ponto e identifica tendências, que valem mais do que uma leitura isolada.
+
+**Passo 5 — Classifique e trate as anomalias:** use critérios de severidade pela diferença de temperatura em relação a componentes semelhantes ou ao ambiente, priorize as intervenções e registre a correção.
+
+**Passo 6 — Gere o relatório e acompanhe o resultado:** imagem térmica, imagem visual, temperatura, diagnóstico e recomendação. Esse histórico mostra para a diretoria quantas falhas foram evitadas e justifica a expansão para outras técnicas.
+
+## Quanto a preditiva economiza
+
+O ganho vem de três frentes: menos paradas não programadas, menos danos secundários (uma conexão que derrete pode levar o painel inteiro junto) e menos troca de peça boa. Em painéis elétricos, uma única anomalia corrigida a tempo costuma pagar a inspeção do ano. Some a isso a exigência de laudo por seguradoras e auditorias, e a termografia passa a ser investimento obrigatório na maioria das plantas.
+
+## Erros comuns ao implantar
+
+- Inspecionar painel elétrico sem carga, o que esconde os pontos quentes
+- Ignorar a emissividade de superfícies metálicas brilhantes
+- Fazer leituras isoladas sem comparar com a inspeção anterior
+- Comprar câmera de celular para uso profissional, sem resolução, faixa e software de relatório adequados
+- Não registrar a correção, o que impede medir o resultado do programa
+
+## Próximo passo
+
+Se você quer começar ou ampliar a manutenção preditiva, fale com a equipe Borotec. Ajudamos a dimensionar a câmera termográfica para a sua rota, oferecemos demonstração e treinamento de uso. Leia também nosso artigo sobre [termografia industrial](/blog/termografia-industrial/) e conheça a [linha completa de termografia](/termografia/).
+    `.trim(),
+  },
+  {
+    id: 'nr-33-espaco-confinado-detector-de-gas',
+    title: 'NR-33 Espaço Confinado: Quais Gases Medir e Qual Detector Usar',
+    excerpt: 'Guia prático da avaliação da atmosfera em espaço confinado conforme a NR-33: os 4 gases essenciais (O2, inflamáveis, H2S e CO), limites de referência, detector com bomba ou difusão, bump test, calibração e como escolher o detector certo.',
+    category: 'Segurança',
+    date: '2026-12-08',
+    readTime: '10 min',
+    image: 'https://gmzpbiybcxnvlhxswqhp.supabase.co/storage/v1/object/public/produtos/linhas/1794241976859-mmywu4g0uf.webp',
+    faqs: [
+      {
+        q: 'Quais gases devem ser medidos em espaço confinado?',
+        a: 'No mínimo, oxigênio (O2), gases e vapores inflamáveis (% do LIE) e os gases tóxicos que podem estar presentes no local, sendo os mais comuns sulfeto de hidrogênio (H2S) e monóxido de carbono (CO). Por isso o detector multigás de 4 gases é o padrão. Outros tóxicos (NH3, Cl2, SO2, NO2, CO2) devem ser incluídos quando a análise de risco indicar.',
+      },
+      {
+        q: 'A NR-33 obriga o uso de detector de gás?',
+        a: 'A NR-33 exige que a atmosfera do espaço confinado seja avaliada antes da entrada e monitorada durante o trabalho, com equipamentos adequados, calibrados e certificados para uso em atmosferas explosivas quando aplicável. Na prática, isso só é possível com detector de gás. Consulte sempre o texto vigente da norma no site do Ministério do Trabalho.',
+      },
+      {
+        q: 'Qual a faixa segura de oxigênio em espaço confinado?',
+        a: 'A referência usual é entre 19,5% e 23% de O2 em volume. Abaixo disso há deficiência de oxigênio, e acima há enriquecimento, que aumenta muito o risco de incêndio. A entrada só deve ser liberada com o oxigênio nessa faixa e os demais gases abaixo dos limites definidos no procedimento.',
+      },
+      {
+        q: 'Detector com bomba ou por difusão: qual usar?',
+        a: 'Para a avaliação antes da entrada, o detector precisa amostrar o interior do espaço sem que o trabalhador entre, por isso se usa bomba de sucção com mangueira (ou bomba acoplável). Durante o trabalho, o detector por difusão preso ao corpo do trabalhador faz o monitoramento contínuo.',
+      },
+      {
+        q: 'O que é bump test e com que frequência fazer?',
+        a: 'Bump test é o teste de resposta: expor o detector a um gás de concentração conhecida para confirmar que os sensores reagem e os alarmes disparam. A recomendação dos fabricantes e das boas práticas é fazer antes de cada dia de uso. A calibração completa segue o intervalo do fabricante ou sempre que o bump test falhar.',
+      },
+      {
+        q: 'O detector de gás precisa de certificação?',
+        a: 'Sim. Equipamentos elétricos usados em locais com possibilidade de atmosfera explosiva precisam de certificação para atmosferas explosivas (no Brasil, com certificação Inmetro). Verifique a marcação Ex e o certificado antes de comprar.',
+      },
+      {
+        q: 'Qual detector Borotec usar em espaço confinado?',
+        a: 'Para avaliação prévia e trabalho em espaço confinado, o detector multigás portátil BT319 com bomba de sucção atende os 4 gases essenciais e pode ser configurado com sensores adicionais. Para monitorar um único gás de risco, há o monogás BT-810. Para pontos fixos (salas de bombas, poços de visita, tanques), o detector fixo BTS100.',
+      },
+    ],
+    content: `
+Espaço confinado é um dos ambientes mais perigosos da indústria, e o motivo quase sempre é invisível: a atmosfera. Falta de oxigênio, gases inflamáveis ou tóxicos não têm cheiro nem cor em muitos casos e podem incapacitar uma pessoa em segundos. Por isso a **NR-33** coloca a avaliação e o monitoramento da atmosfera no centro da segurança. Neste guia você vai ver quais gases medir, quais limites usar como referência e como escolher o detector de gás certo.
+
+## O que é espaço confinado
+
+Pela NR-33, espaço confinado é qualquer área não projetada para ocupação humana contínua, com meios limitados de entrada e saída e em que pode existir ou se desenvolver atmosfera perigosa. Exemplos comuns: tanques, silos, reatores, caldeiras, galerias, poços de visita, redes de esgoto, porões de navio, caixas de passagem e dutos.
+
+## O que a NR-33 exige sobre a atmosfera
+
+Em resumo, a norma exige que a atmosfera seja **avaliada antes da entrada** e **monitorada durante toda a permanência** dos trabalhadores, com equipamentos adequados ao risco, calibrados e, quando houver possibilidade de atmosfera explosiva, certificados para essa condição. Os resultados da avaliação fazem parte da Permissão de Entrada e Trabalho (PET).
+
+Este artigo é um guia prático. Para a obrigação legal, consulte sempre o texto vigente da NR-33 no site do Ministério do Trabalho e o procedimento de espaço confinado da sua empresa.
+
+## Os 4 gases essenciais
+
+O detector multigás de 4 gases virou padrão porque cobre os riscos mais frequentes:
+
+| Gás | Por que medir | Referência usual |
+|---|---|---|
+| Oxigênio (O2) | Deficiência causa asfixia; excesso aumenta o risco de incêndio | Entre 19,5% e 23% em volume |
+| Inflamáveis (% LIE) | Vapores de solventes, combustíveis e metano podem explodir | Alarme e proibição de entrada a partir de 10% do LIE (prática usual) |
+| Sulfeto de hidrogênio (H2S) | Comum em esgoto, saneamento, petróleo e papel e celulose; paralisa o olfato | Limite de tolerância de 8 ppm (NR-15, Anexo 11) |
+| Monóxido de carbono (CO) | Gerado por combustão, motores e soldagem; inodoro | Limite de tolerância de 39 ppm (NR-15, Anexo 11) |
+
+Os valores de alarme devem ser definidos no procedimento da empresa, nunca acima dos limites legais. Quando a análise de risco indicar outros gases (amônia, cloro, dióxido de enxofre, dióxido de nitrogênio, CO2, COVs), o detector precisa ter os sensores correspondentes.
+
+## Avaliação antes da entrada: por que a bomba de sucção importa
+
+Antes de liberar a entrada, a atmosfera precisa ser medida **de fora para dentro**, sem que ninguém entre no espaço. Para isso o detector deve ter **bomba de sucção** com mangueira de amostragem. A medição deve ser feita em diferentes alturas, porque os gases se estratificam:
+
+- Gases mais leves que o ar, como o metano, acumulam no topo
+- Gases próximos ao ar, como CO, se distribuem no meio
+- Gases mais pesados, como H2S e vapores de solventes, acumulam no fundo
+
+Respeite o tempo de resposta: a cada metro de mangueira o gás leva alguns segundos a mais para chegar aos sensores. Espere a leitura estabilizar em cada ponto.
+
+## Monitoramento durante o trabalho
+
+Depois da liberação, a atmosfera pode mudar: uma solda gera CO, um solvente evapora, uma válvula vaza. Por isso o trabalhador deve portar um detector **por difusão**, preso na zona respiratória, monitorando continuamente. Se o alarme disparar, a regra é simples: interromper o trabalho, sair e só voltar após nova avaliação.
+
+## Bump test e calibração: o detector só protege se estiver funcionando
+
+Sensores envelhecem, saturam e podem ser envenenados por silicones, vapores e altas concentrações. Duas rotinas garantem que o detector está confiável:
+
+**Bump test (teste de resposta):** expõe o detector a um gás de concentração conhecida para confirmar que os sensores reagem e os alarmes sonoro, visual e vibratório disparam. A boa prática é fazer antes de cada dia de uso.
+
+**Calibração:** ajusta a leitura do sensor ao valor de referência. Siga o intervalo do fabricante e recalibre sempre que o bump test falhar, após exposição a altas concentrações ou após queda forte do equipamento. Guarde os registros, pois eles comprovam a conformidade em auditorias.
+
+## Como escolher o detector de gás para espaço confinado
+
+- Sensores para O2, LIE, H2S e CO no mínimo, com opção de sensores extras conforme o risco
+- Bomba de sucção integrada ou acoplável para avaliação prévia
+- Certificação para atmosferas explosivas com marcação Ex
+- Alarmes sonoro, visual e vibratório fortes o bastante para o ambiente
+- Registro de dados (datalogger) para anexar às PETs
+- Bateria para o turno inteiro
+- Assistência técnica, sensores de reposição e suporte para calibração no Brasil
+
+## Soluções Borotec para espaço confinado
+
+O [detector multigás portátil BT319 com bomba de sucção](/detector-de-gas/linha-multigas/detector-multigas-portatil/detector-multigas-portatil-bt319-com-bomba-de-succao-ate-8-gases/) atende a avaliação prévia e o monitoramento, com configuração de até 8 gases. Para monitorar um único gás de risco, o [detector monogás BT-810](/detector-de-gas/linha-monogas/detector-monogas-portatil/detector-monogas-portatil-bt-810-h2s-co-o2-ou-inflamaveis/) é leve e simples de operar. Para pontos que precisam de vigilância permanente, como salas de bombas e estações de tratamento, o [detector de gás fixo BTS100](/detector-de-gas/linha-fixa/detector-de-gas-fixo/detector-de-gas-fixo-bts100-para-gases-inflamaveis-e-toxico/).
+
+Fale com a equipe Borotec para dimensionar os sensores de acordo com a sua análise de risco. Veja todos os [detectores de gás](/detector-de-gas/).
+    `.trim(),
+  },
+  {
     id: 'o-que-e-boroscopio-industrial',
     title: 'O que é um Boroscópio Industrial: Guia Completo + FAQ',
     excerpt: 'Descubra o que é um boroscópio industrial, a diferença entre boroscópio, endoscópio e videoscópio, quais setores utilizam, como escolher o modelo certo e respostas para as 12 dúvidas mais frequentes do mercado.',
