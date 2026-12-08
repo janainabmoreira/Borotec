@@ -7,8 +7,12 @@
 //   npm run deploy -- --dry-run     conecta e confere a pasta, mas NÃO envia
 //
 // Passo a passo:
-//  1. pede a senha do FTP (digitada na hora; não fica em arquivo nem na linha
-//     de comando — vai para o curl pela entrada padrão, com -K -);
+//  1. senha do FTP: usa a salva no Windows (%USERPROFILE%\.borotec-ftp,
+//     criptografada com DPAPI — só a conta do Windows que salvou consegue
+//     abrir) ou, se não houver, pede no terminal. Nunca vai para a linha de
+//     comando — vai para o curl pela entrada padrão, com -K -.
+//     Para salvar/trocar a senha (uma vez, no PowerShell):
+//       Read-Host "Senha do FTP" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:USERPROFILE\.borotec-ftp"
 //  2. npm run build (vite + prerender) e scripts/validate-dist.mjs;
 //  3. conecta com TLS explícito, validando o certificado da KingHost
 //     (*.kinghost.net) — nunca FTP sem criptografia;
@@ -24,6 +28,7 @@
 // FTP_HOST e FTP_USER podem ser trocados por variável de ambiente.
 import { spawn, spawnSync } from "child_process";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { validateDist, printValidation } from "./validate-dist.mjs";
@@ -77,6 +82,27 @@ function askHidden(question) {
     };
     stdin.on("data", onData);
   });
+}
+
+// Senha salva com ConvertFrom-SecureString (DPAPI). O caminho vai por variável
+// de ambiente e a senha volta pela saída padrão do PowerShell, sem ser exibida.
+const SAVED_PASSWORD_FILE = path.join(os.homedir(), ".borotec-ftp");
+function readSavedPassword() {
+  if (!fs.existsSync(SAVED_PASSWORD_FILE)) return null;
+  const ps = "$s = (Get-Content -Raw -LiteralPath $env:BOROTEC_FTP_FILE).Trim() | ConvertTo-SecureString; " +
+    "$b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); " +
+    "try { [Console]::Out.Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } " +
+    "finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }";
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {
+    env: { ...process.env, BOROTEC_FTP_FILE: SAVED_PASSWORD_FILE },
+    encoding: "utf8",
+    windowsHide: true,
+  });
+  if (r.status !== 0 || !r.stdout) {
+    console.log(`  (não consegui abrir ${SAVED_PASSWORD_FILE}; salve de novo com a mesma conta do Windows)`);
+    return null;
+  }
+  return r.stdout;
 }
 
 const q = (s) => `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -233,7 +259,9 @@ async function main() {
   console.log(`Deploy local → ${FTP_USER}@${FTP_HOST} (TLS, certificado *.kinghost.net)${DRY_RUN ? " — SIMULAÇÃO, nada será enviado" : ""}`);
 
   step(1, "Senha do FTP");
-  const password = await askHidden(`Senha do FTP (${FTP_USER}): `);
+  let password = readSavedPassword();
+  if (password) console.log(`  usando a senha salva em ${SAVED_PASSWORD_FILE}`);
+  else password = await askHidden(`Senha do FTP (${FTP_USER}): `);
   if (!password) fail("senha vazia");
 
   if (SKIP_BUILD) {
@@ -304,15 +332,32 @@ async function main() {
   console.log(`  Enviados ${done}/${files.length}${retries ? ` (${retries} retomada(s) depois de falha do servidor)` : ""}.`);
 
   step(6, "Conferência no servidor (tamanho = build → transferência binária)");
-  const check = [".htaccess", "robots.txt", "sitemap.xml", ...files.filter((f) => f.endsWith(".html"))];
-  const remote = remoteSizes(password, check);
-  const diff = check.filter((f) => remote.result.get(f).size !== fs.statSync(path.join(distDir, f)).size);
-  for (const f of diff) {
-    console.log(`  DIFERENTE: ${f} local=${fs.statSync(path.join(distDir, f)).size} servidor=${remote.result.get(f).size ?? "?"}`);
-    showDialog(remote.result.get(f).lines.slice(-6));
+  // Confere TODOS os arquivos. O 450 da KingHost às vezes chega depois do
+  // STOR e deixa o arquivo com 0 byte no servidor, mesmo com o curl seguindo
+  // em frente (visto em 08/12/2026 em arquivos diferentes a cada envio). Os que
+  // ficarem diferentes são reenviados, um por conexão, até FIX_ROUNDS vezes.
+  const FIX_ROUNDS = 5;
+  const localSize = (f) => fs.statSync(path.join(distDir, f)).size;
+  let check = files;
+  let diff = [];
+  for (let round = 0; ; round++) {
+    const remote = remoteSizes(password, check);
+    diff = check.filter((f) => remote.result.get(f).size !== localSize(f));
+    for (const f of diff) {
+      console.log(`  DIFERENTE: ${f} local=${localSize(f)} servidor=${remote.result.get(f).size ?? "?"}`);
+    }
+    if (!diff.length || round >= FIX_ROUNDS) break;
+    console.log(`  ↻ reenviando ${diff.length} arquivo(s) (rodada ${round + 1}/${FIX_ROUNDS}), um por conexão...`);
+    // .htaccess sempre por último.
+    const order = [...diff.filter((f) => f !== ".htaccess"), ...diff.filter((f) => f === ".htaccess")];
+    for (const f of order) {
+      await upload(password, [f], 0, 1);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    check = diff;
   }
-  if (diff.length) fail(`${diff.length} arquivo(s) com tamanho diferente no servidor.`);
-  console.log(`  OK: ${check.length} arquivos (.htaccess, robots.txt, sitemap.xml e todos os .html) com o mesmo tamanho do build.`);
+  if (diff.length) fail(`${diff.length} arquivo(s) continuam com tamanho diferente no servidor depois de ${FIX_ROUNDS} reenvios.`);
+  console.log(`  OK: os ${files.length} arquivos estão no servidor com o mesmo tamanho do build.`);
 
   step(7, "Testes no site no ar");
   if (!runSiteCheck()) fail("o deploy subiu, mas há testes falhando — veja a tabela acima.");
