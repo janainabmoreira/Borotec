@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import logoBorotec from '@/assets/logo-borotec-DJfYTfhm.png';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -8,7 +8,7 @@ import {
   ToggleLeft, ToggleRight, ExternalLink, BookOpen,
   Users, ChevronDown, ChevronUp, Download, Mail, Phone, Building2,
   BarChart2, Eye, Globe, TrendingUp, RefreshCw, MapPin, Clock, MessageCircle, Send,
-  CalendarIcon, Layers, Wrench,
+  CalendarIcon, Layers, Wrench, Search,
 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -18,7 +18,10 @@ import { useProductLines, invalidateLinesCache } from '@/hooks/useProductLines';
 import { getAccentClasses } from '@/lib/accentColors';
 import { ICON_MAP } from '@/lib/iconMap';
 
-type Tab = 'produtos' | 'blog' | 'leads' | 'analytics' | 'linhas';
+type Tab = 'produtos' | 'blog' | 'leads' | 'analytics' | 'linhas' | 'google';
+
+// Aba Google: carregada sob demanda (recharts fica fora do bundle do site).
+const GoogleTab = lazy(() => import('./admin/GoogleTab'));
 
 type PageView = {
   id: string;
@@ -3005,7 +3008,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab') as Tab;
-  const tab: Tab = ['produtos', 'linhas', 'blog', 'leads', 'analytics'].includes(rawTab) ? rawTab : 'produtos';
+  const tab: Tab = ['produtos', 'linhas', 'blog', 'leads', 'analytics', 'google'].includes(rawTab) ? rawTab : 'produtos';
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -3047,7 +3050,7 @@ const Admin = () => {
 
       <main className="max-w-7xl mx-auto px-4 md:px-8 py-10">
         {/* Tabs */}
-        <div className="flex gap-1 mb-8 bg-navy-dark/40 border border-primary-foreground/10 rounded-xl p-1 w-fit">
+        <div className="flex flex-wrap gap-1 mb-8 bg-navy-dark/40 border border-primary-foreground/10 rounded-xl p-1 w-fit max-w-full">
           <button
             onClick={() => setSearchParams({ tab: 'produtos' })}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -3103,6 +3106,17 @@ const Admin = () => {
             <BarChart2 className="w-4 h-4" />
             Analytics
           </button>
+          <button
+            onClick={() => setSearchParams({ tab: 'google' })}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              tab === 'google'
+                ? 'bg-charcoal text-primary-foreground shadow-sm'
+                : 'text-primary-foreground/50 hover:text-primary-foreground'
+            }`}
+          >
+            <Search className="w-4 h-4" />
+            Google
+          </button>
         </div>
 
         {tab === 'produtos' && <ProductsTab />}
@@ -3110,6 +3124,11 @@ const Admin = () => {
         {tab === 'blog' && <BlogTab />}
         {tab === 'leads' && <LeadsTab />}
         {tab === 'analytics' && <AnalyticsTab />}
+        {tab === 'google' && (
+          <Suspense fallback={<div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-cyan animate-spin" /></div>}>
+            <GoogleTab />
+          </Suspense>
+        )}
       </main>
     </div>
   );

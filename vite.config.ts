@@ -74,9 +74,9 @@ export default defineConfig(async ({ mode }) => {
             if (id.includes('node_modules/@radix-ui/')) {
               return 'radix';
             }
-            if (id.includes('node_modules/recharts/') || id.includes('node_modules/d3-')) {
-              return 'charts';
-            }
+            // recharts/d3 NÃO têm chunk fixo: só a aba Google do admin (lazy)
+            // usa, e um chunk "charts" manual criava import circular com o
+            // index (site em branco: "Cannot access 'S' before initialization").
             if (id.includes('node_modules/@fontsource/')) {
               return 'fonts';
             }
