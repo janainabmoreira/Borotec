@@ -90,8 +90,16 @@ function relativeHrefs(html) {
 // O GTM roda durante o snapshot e injeta <script src="googletagmanager...">
 // (gtm.js, gtag/js) no <head>. O snippet inline do GTM continua no HTML e
 // injeta tudo de novo no navegador — as cópias salvas só duplicariam carga.
+// Tags de anúncio/analytics que algum script injete na página durante o
+// prerender não podem ficar gravadas no HTML (iriam para todo visitante com a
+// URL 127.0.0.1 do build). O GTM já nem roda no prerender (ver index.html e
+// `inject` abaixo); isto é a segunda barreira.
+const TAG_HOSTS = /^(?:www\.googletagmanager\.com|[a-z0-9.-]*doubleclick\.net|www\.googleadservices\.com|[a-z0-9.-]*google-analytics\.com|[a-z0-9.-]*googlesyndication\.com|www\.google\.com\/(?:pagead|ccm)|connect\.facebook\.net)/;
 function stripInjectedTagScripts(html) {
-  return html.replace(/<script\b[^>]*\bsrc="https:\/\/www\.googletagmanager\.com\/[^"]*"[^>]*><\/script>/g, "");
+  return html
+    .replace(/<script\b[^>]*\bsrc="https:\/\/([^"]*)"[^>]*><\/script>/g, (tag, src) => (TAG_HOSTS.test(src) ? "" : tag))
+    .replace(/<(iframe|img)\b[^>]*\bsrc="https:\/\/([^"]*)"[^>]*>(?:<\/iframe>)?/g, (tag, el, src) =>
+      TAG_HOSTS.test(src) && !src.startsWith("www.googletagmanager.com/ns.html") ? "" : tag);
 }
 
 async function main() {
@@ -137,6 +145,9 @@ async function main() {
     // this route's title/canonical committed to document.head (see
     // src/seo/Seo.tsx and src/hooks/usePrerenderSignal.ts).
     renderAfterDocumentEvent: "app-rendered",
+    // Define window.__PRERENDER_INJECTED antes de qualquer script: o snippet
+    // do GTM no index.html não roda quando ele existe.
+    inject: { prerender: true },
     timeout: ROUTE_TIMEOUT_MS,
   });
 

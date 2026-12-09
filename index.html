@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    <script>/* Não roda no prerender (window.__PRERENDER_INJECTED vem do scripts/prerender.mjs): senão o HTML gravado leva tags do Ads com a URL local do build e cada build manda sinais falsos ao Google. */
+    if(!window.__PRERENDER_INJECTED)(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);

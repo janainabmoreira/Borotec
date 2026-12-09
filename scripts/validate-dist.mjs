@@ -65,6 +65,12 @@ export function validateDist(distDir) {
     const h1 = (html.match(/<h1[\s>]/g) || []).length;
     if (h1 !== 1) p.push(`${h1} <h1>`);
     if (!html.includes(`'${GTM_ID}'`) || !html.includes(`ns.html?id=${GTM_ID}`)) p.push("GTM ausente");
+    // Nada capturado do navegador do build: endereço local ou tag de anúncio
+    // gravada (o snippet do GTM e o iframe ns.html do <noscript> são esperados).
+    if (/127\.0\.0\.1|localhost:\d/.test(html)) p.push("endereço local (127.0.0.1/localhost) gravado no HTML");
+    if (/<script\b[^>]*\bsrc="https:\/\/(?:[a-z0-9.-]*doubleclick\.net|www\.googleadservices\.com|[a-z0-9.-]*google-analytics\.com|www\.googletagmanager\.com)/.test(html)) {
+      p.push("tag de anúncio/analytics gravada no HTML");
+    }
     const noindex = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(head);
     if (noindex !== NOINDEX_ROUTES.has(r)) p.push(noindex ? "noindex indevido" : "noindex ausente");
     const relative = new Set();
