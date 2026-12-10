@@ -14,6 +14,9 @@ import { fileURLToPath } from "url";
 const SITE_URL = "https://borotec.com.br";
 const GTM_ID = "GTM-PHZX6QBB";
 const NOINDEX_ROUTES = new Set(["/privacidade/"]);
+// Páginas HTML prontas em public/ (fora do React e do prerender): não seguem
+// as regras de SEO das rotas do app (canonical, sitemap etc.).
+const STATIC_PAGES = new Set(["/quiz/"]);
 const ALLOWED_HREF = /^(\/|https?:|mailto:|tel:|#)/i;
 
 function walk(dir, out = []) {
@@ -40,6 +43,7 @@ export function validateDist(distDir) {
       const rel = path.relative(distDir, path.dirname(f)).split(path.sep).join("/");
       return rel ? `/${rel}/` : "/";
     })
+    .filter((r) => !STATIC_PAGES.has(r))
     .sort();
   const routeSet = new Set(routes);
 
