@@ -91,7 +91,7 @@ export const IntroText = ({ text }: { text: string }) => (
             <thead className="bg-primary-foreground/5">
               <tr>
                 {b.head.map((c, ci) => (
-                  <th key={ci} className="text-left font-semibold text-primary-foreground px-4 py-2.5 whitespace-nowrap"><TextWithLinks text={c} /></th>
+                  <th key={ci} className="text-left font-semibold text-primary-foreground px-4 py-2.5 md:whitespace-nowrap"><TextWithLinks text={c} /></th>
                 ))}
               </tr>
             </thead>
@@ -99,7 +99,7 @@ export const IntroText = ({ text }: { text: string }) => (
               {b.rows.map((r, ri) => (
                 <tr key={ri} className="border-t border-primary-foreground/10">
                   {r.map((c, ci) => (
-                    <td key={ci} className={`px-4 py-2.5 align-top ${ci === 0 ? 'font-semibold text-primary-foreground whitespace-nowrap' : 'text-primary-foreground/70'}`}>
+                    <td key={ci} className={`px-4 py-2.5 align-top ${ci === 0 ? 'font-semibold text-primary-foreground min-w-[7rem] md:whitespace-nowrap' : 'text-primary-foreground/70'}`}>
                       <TextWithLinks text={c} />
                     </td>
                   ))}
