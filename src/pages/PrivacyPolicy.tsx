@@ -66,7 +66,7 @@ const PrivacyPolicy = () => {
                     CNPJ: a confirmar<br />
                     Endereço: R. Manuel Teles Vitancos, 10 – Jardim Matarazzo — São Paulo/SP — CEP 03814-090<br />
                     E-mail: <a href="mailto:contato@borotec.com.br" className="text-cyan hover:underline">contato@borotec.com.br</a><br />
-                    Telefone: (11) 2549-8212 · Celular/WhatsApp: (11) 93287-6195
+                    Central de atendimento: (11) 2549-8212 · Celular/WhatsApp: (11) 93287-6195
                   </p>
                 </Section>
 

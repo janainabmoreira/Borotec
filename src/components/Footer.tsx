@@ -136,7 +136,7 @@ const Footer = () => {
               <li className="flex items-center gap-2.5">
                 <IconBadge><Phone className="w-3.5 h-3.5 text-cyan" /></IconBadge>
                 <a href="tel:+551125498212"
-                  aria-label="Ligar para o telefone fixo"
+                  aria-label="Ligar para a central de atendimento"
                   className="font-body text-xs text-primary-foreground/60 hover:text-cyan transition-colors">
                   (11) 2549-8212
                 </a>

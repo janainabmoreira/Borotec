@@ -36,7 +36,7 @@ const organizationSchema = {
   logo: 'https://borotec.com.br/assets/logo-borotec.webp',
   telephone: '+55-11-2549-8212',
   contactPoint: [
-    { '@type': 'ContactPoint', telephone: '+55-11-2549-8212', contactType: 'sales', areaServed: 'BR', availableLanguage: 'Portuguese' },
+    { '@type': 'ContactPoint', telephone: '+55-11-2549-8212', contactType: 'customer service', name: 'Central de atendimento', areaServed: 'BR', availableLanguage: 'Portuguese' },
     { '@type': 'ContactPoint', telephone: '+55-11-93287-6195', contactType: 'sales', areaServed: 'BR', availableLanguage: 'Portuguese', name: 'WhatsApp' },
   ],
   address: {

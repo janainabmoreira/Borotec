@@ -147,7 +147,7 @@ const Contact = () => {
   const contactInfo = [
     {
       icon: Phone,
-      title: 'Telefone fixo',
+      title: 'Central de atendimento',
       info: '(11) 2549-8212',
       action: 'tel:+551125498212'
     },
