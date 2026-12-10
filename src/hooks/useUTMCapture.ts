@@ -1,76 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { captureAttribution, readStoredUtms, type UTMData } from '@/lib/attribution';
 
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
-type UTMKey = typeof UTM_KEYS[number];
-export type UTMData = Record<UTMKey, string>;
+export type { UTMData };
 
-const SESSION_KEY = 'borotec_utms';
-const EMPTY_UTMS: UTMData = { utm_source: '', utm_medium: '', utm_campaign: '', utm_term: '', utm_content: '' };
+const DIRECT: UTMData = { utm_source: 'direto', utm_medium: 'direto', utm_campaign: '', utm_term: '', utm_content: '' };
 
-function readFromSession(): UTMData | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function sessionKeyExists(): boolean {
-  try {
-    return localStorage.getItem(SESSION_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-function writeToSession(data: UTMData) {
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(data));
-  } catch { /* localStorage indisponível */ }
-}
-
+// A origem é capturada na chegada (src/lib/attribution.ts, chamado no
+// main.tsx); aqui só lemos o que ficou guardado.
 export function useUTMCapture(): UTMData {
-  const [utms, setUtms] = useState<UTMData>(() => readFromSession() ?? EMPTY_UTMS);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const fromUrl: Partial<UTMData> = {};
-    let hasUtm = false;
-
-    UTM_KEYS.forEach((key) => {
-      const val = params.get(key);
-      if (val) {
-        fromUrl[key] = val;
-        hasUtm = true;
-      }
-    });
-
-    if (hasUtm) {
-      const merged: UTMData = {
-        utm_source: fromUrl.utm_source ?? '',
-        utm_medium: fromUrl.utm_medium ?? '',
-        utm_campaign: fromUrl.utm_campaign ?? '',
-        utm_term: fromUrl.utm_term ?? '',
-        utm_content: fromUrl.utm_content ?? '',
-      };
-      writeToSession(merged);
-      setUtms(merged);
-      return;
-    }
-
-    const stored = readFromSession();
-    if (stored) {
-      setUtms(stored);
-      return;
-    }
-
-    // Só escreve "direto" se o sessionStorage estiver completamente vazio
-    if (sessionKeyExists()) return;
-    const direct: UTMData = { utm_source: 'direto', utm_medium: 'direto', utm_campaign: '', utm_term: '', utm_content: '' };
-    writeToSession(direct);
-    setUtms(direct);
-  }, []);
-
+  const [utms] = useState<UTMData>(() => {
+    captureAttribution();
+    return readStoredUtms() ?? DIRECT;
+  });
   return utms;
 }

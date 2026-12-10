@@ -815,7 +815,11 @@ const LeadsTab = () => {
                       )}
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell">
-                      {lead.utm_source ? (
+                      {lead.gclid && (!lead.utm_source || lead.utm_source === 'direto') ? (
+                        // Lead de anúncio gravado antes de 10/12/2026: o site
+                        // marcava "direto" quando o Google Ads só mandava gclid.
+                        <span className="text-xs text-primary-foreground/50 font-mono">google / cpc</span>
+                      ) : lead.utm_source ? (
                         <span className="text-xs text-primary-foreground/50 font-mono">
                           {[lead.utm_source, lead.utm_medium].filter(Boolean).join(' / ')}
                         </span>

@@ -1,28 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { captureAttribution, readStoredGclid } from '@/lib/attribution';
 
-const SESSION_KEY = 'borotec_gclid';
-
+// O gclid é capturado na chegada (src/lib/attribution.ts); aqui só lemos.
 export function useGclidCapture(): string {
-  const [gclid, setGclid] = useState<string>(() => {
-    try {
-      return sessionStorage.getItem(SESSION_KEY) || '';
-    } catch {
-      return '';
-    }
+  const [gclid] = useState<string>(() => {
+    captureAttribution();
+    return readStoredGclid();
   });
-
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get('gclid') || '';
-      if (fromUrl) {
-        sessionStorage.setItem(SESSION_KEY, fromUrl);
-        setGclid(fromUrl);
-      } else {
-        setGclid(sessionStorage.getItem(SESSION_KEY) || '');
-      }
-    } catch { /* sessionStorage indisponível */ }
-  }, []);
-
   return gclid;
 }

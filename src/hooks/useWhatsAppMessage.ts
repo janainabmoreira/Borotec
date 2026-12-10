@@ -71,6 +71,7 @@ function toFriendlySource(source: string, medium: string): string {
   const src = source.toLowerCase();
   const med = medium.toLowerCase();
   if (src === 'google' && med === 'cpc') return 'Google Ads';
+  if (med === 'organico') return `Orgânico (${src.charAt(0).toUpperCase() + src.slice(1)})`;
   if (src === 'google') return 'Orgânico';
   if (src === 'googlemynegocio') return 'GMN';
   if (src === 'facebook' && med === 'cpc') return 'Facebook Ads';
