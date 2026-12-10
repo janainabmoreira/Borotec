@@ -147,7 +147,13 @@ const Contact = () => {
   const contactInfo = [
     {
       icon: Phone,
-      title: 'Telefone',
+      title: 'Telefone fixo',
+      info: '(11) 2549-8212',
+      action: 'tel:+551125498212'
+    },
+    {
+      icon: Phone,
+      title: 'Celular / WhatsApp',
       info: '(11) 93287-6195',
       action: 'tel:+5511932876195'
     },
@@ -160,7 +166,7 @@ const Contact = () => {
     {
       icon: MapPin,
       title: 'Endereço',
-      info: 'Rua Quinze de Novembro, 212 — São Paulo/SP, CEP 01013-000',
+      info: 'R. Manuel Teles Vitancos, 10 – Jardim Matarazzo — São Paulo/SP, CEP 03814-090',
       action: '#map'
     },
     {
@@ -386,7 +392,7 @@ const Contact = () => {
         <section id="map" className="h-96 bg-navy-dark/50 relative">
           <div className="absolute top-0 left-0 right-0 h-px glow-line" />
           <iframe
-            src="https://maps.google.com/maps?q=Rua+Quinze+de+Novembro,+212,+S%C3%A3o+Paulo,+SP,+01013-000,+Brasil&output=embed&hl=pt-BR&z=17"
+            src="https://maps.google.com/maps?q=R.+Manuel+Teles+Vitancos,+10,+Jardim+Matarazzo,+S%C3%A3o+Paulo,+SP,+03814-090,+Brasil&output=embed&hl=pt-BR&z=17"
             width="100%"
             height="100%"
             style={{ border: 0, filter: 'grayscale(100%) invert(92%) contrast(83%)' }}

@@ -64,9 +64,9 @@ const PrivacyPolicy = () => {
                   <p>
                     <strong className="text-primary-foreground">BOROTEC Industrial</strong><br />
                     CNPJ: a confirmar<br />
-                    Endereço: Rua Quinze de Novembro, 212 — São Paulo/SP — CEP 01013-000<br />
+                    Endereço: R. Manuel Teles Vitancos, 10 – Jardim Matarazzo — São Paulo/SP — CEP 03814-090<br />
                     E-mail: <a href="mailto:contato@borotec.com.br" className="text-cyan hover:underline">contato@borotec.com.br</a><br />
-                    Telefone: (11) 93287-6195
+                    Telefone: (11) 2549-8212 · Celular/WhatsApp: (11) 93287-6195
                   </p>
                 </Section>
 

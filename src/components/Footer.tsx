@@ -130,8 +130,16 @@ const Footer = () => {
               <li className="flex items-start gap-2.5">
                 <IconBadge><MapPin className="w-3.5 h-3.5 text-cyan" /></IconBadge>
                 <span className="font-body text-xs text-primary-foreground/60 leading-relaxed">
-                  Rua Quinze de Novembro, 212<br />São Paulo/SP — 01013-000
+                  R. Manuel Teles Vitancos, 10 – Jardim Matarazzo<br />São Paulo/SP — 03814-090
                 </span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <IconBadge><Phone className="w-3.5 h-3.5 text-cyan" /></IconBadge>
+                <a href="tel:+551125498212"
+                  aria-label="Ligar para o telefone fixo"
+                  className="font-body text-xs text-primary-foreground/60 hover:text-cyan transition-colors">
+                  (11) 2549-8212
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <IconBadge><Phone className="w-3.5 h-3.5 text-cyan" /></IconBadge>
