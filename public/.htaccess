@@ -2,6 +2,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # Link curto da bio do Instagram. 302 (temporário) de propósito: o navegador
+  # não guarda o destino, então dá para trocá-lo depois sem mexer na bio.
+  RewriteRule ^ig/?$ https://borotec.com.br/quiz/?utm_source=instagram&utm_medium=social&utm_campaign=bio [R=302,L]
+
   # Pastas antigas que ainda existem fisicamente em /www. Ficam ANTES de
   # qualquer regra com "RewriteCond %{REQUEST_FILENAME} -d", para o 301 sair
   # mesmo com a pasta lá (e em um salto só, já para https sem www). Aceitam
