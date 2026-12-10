@@ -13,7 +13,7 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     id: 'manutencao-preditiva',
-    title: 'Manutenção Preditiva: O que É, Técnicas e Como Começar com Termografia',
+    title: 'Manutenção Preditiva: O que É, Técnicas e Como Começar',
     excerpt: 'Entenda o que é manutenção preditiva, a diferença para a corretiva e a preventiva, as principais técnicas (termografia, vibração, ultrassom e inspeção visual) e um passo a passo para implantar na sua planta começando pela câmera termográfica.',
     category: 'Guia Técnico',
     date: '2026-12-08',
@@ -119,7 +119,7 @@ Se você quer começar ou ampliar a manutenção preditiva, fale com a equipe Bo
   },
   {
     id: 'nr-33-espaco-confinado-detector-de-gas',
-    title: 'NR-33 Espaço Confinado: Quais Gases Medir e Qual Detector Usar',
+    title: 'NR-33 Espaço Confinado: Gases a Medir e Qual Detector Usar',
     excerpt: 'Guia prático da avaliação da atmosfera em espaço confinado conforme a NR-33: os 4 gases essenciais (O2, inflamáveis, H2S e CO), limites de referência, detector com bomba ou difusão, bump test, calibração e como escolher o detector certo.',
     category: 'Segurança',
     date: '2026-12-08',

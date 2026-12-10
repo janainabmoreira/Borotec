@@ -41,10 +41,32 @@ interface SeoProps {
  * <head> da home: o evento `app-rendered` só é disparado depois que o title
  * e o canonical desta rota estão de fato no document.head.
  */
+// O Google corta títulos acima de ~60 caracteres e descrições acima de ~160.
+// Títulos e resumos vêm do admin/Supabase, então o ajuste é feito aqui:
+// tira o sufixo de marca de títulos longos e encurta a descrição numa palavra.
+const BRAND_SUFFIX = /\s*[|–-]\s*BOROTEC(?: Industrial)?\s*$/i;
+const MAX_TITLE = 60;
+const MAX_DESC = 158;
+
+export function fitTitle(t: string): string {
+  if (t.length <= MAX_TITLE) return t;
+  const bare = t.replace(BRAND_SUFFIX, '');
+  return bare.length > 0 ? bare : t;
+}
+
+export function fitDescription(d: string): string {
+  const clean = d.replace(/\s+/g, ' ').trim();
+  if (clean.length <= MAX_DESC + 2) return clean;
+  const cut = clean.slice(0, MAX_DESC);
+  const sentence = cut.lastIndexOf('. ');
+  if (sentence >= 90) return cut.slice(0, sentence + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:–-]$/, '') + '…';
+}
+
 const Seo = ({
   path,
-  title,
-  description,
+  title: rawTitle,
+  description: rawDescription,
   ogTitle,
   ogDescription,
   ogImage = DEFAULT_OG_IMAGE,
@@ -56,6 +78,8 @@ const Seo = ({
   extraMeta = [],
   ready = true,
 }: SeoProps) => {
+  const title = fitTitle(rawTitle);
+  const description = fitDescription(rawDescription);
   const canonical = absoluteUrl(path);
   const key = `${title}|${canonical}`;
   const [committedKey, setCommittedKey] = useState<string | null>(null);

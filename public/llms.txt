@@ -1,0 +1,43 @@
+# BOROTEC Industrial
+
+> Empresa brasileira de equipamentos para inspeção industrial: boroscópios e videoscópios, câmeras para poço artesiano, câmeras telescópicas, robôs de inspeção, câmeras termográficas e detectores de gás. Atende indústrias em todo o Brasil, com suporte técnico e orçamento pelo WhatsApp.
+
+- Endereço: R. Manuel Teles Vitancos, 10 – Jardim Matarazzo, São Paulo/SP, CEP 03814-090
+- Central de atendimento: (11) 2549-8212
+- Celular / WhatsApp: (11) 93287-6195
+- E-mail: vendas@borotec.com.br
+- Horário: segunda a quinta, 8h às 18h; sexta, 8h às 17h
+
+## Boroscópios e câmeras de inspeção
+
+- [Boroscópios industriais: todas as linhas](https://borotec.com.br/boroscopios/): visão geral das linhas e como escolher o modelo.
+- [Linha T: tubulações e dutos](https://borotec.com.br/linha-t/): sondas de Ø6 a Ø10 mm, cabo até 150 m, IP68.
+- [Linha P: poço artesiano e subaquático](https://borotec.com.br/linha-p/): câmeras de 100 a 500 m, com opções de giro 360°.
+- [Linha TC: telescópicas para altura](https://borotec.com.br/linha-tc/): haste extensível até 5 m, pan-tilt 360°.
+- [Linha R: robôs de inspeção](https://borotec.com.br/linha-r/): robôs para dutos e espaços confinados.
+- [Linha E: aplicações especiais](https://borotec.com.br/linha-e/): videoscópios com medição 3D estéreo.
+- [Linha H: hospitalar](https://borotec.com.br/linha-h/): inspeção de autoclaves, gases medicinais e equipamentos médicos.
+
+## Termografia
+
+- [Câmeras termográficas e câmera acústica](https://borotec.com.br/termografia/): linhas para inspeção elétrica, industrial, avançada e de precisão.
+
+## Detectores de gás
+
+- [Detectores monogás, multigás e fixos](https://borotec.com.br/detector-de-gas/): O2, CO, H2S e inflamáveis; uso em espaço confinado (NR-33).
+
+## Guias técnicos
+
+- [O que é boroscópio industrial](https://borotec.com.br/blog/o-que-e-boroscopio-industrial/)
+- [Como escolher um boroscópio](https://borotec.com.br/blog/como-escolher-boroscopio/)
+- [Como inspecionar tubulações industriais sem desmontagem](https://borotec.com.br/blog/como-inspecionar-tubulacoes-industriais-sem-desmontagem-tecnicas-equipamentos-e-/)
+- [Manutenção preditiva com termografia](https://borotec.com.br/blog/manutencao-preditiva/)
+- [Termografia industrial](https://borotec.com.br/blog/termografia-industrial/)
+- [NR-33: quais gases medir em espaço confinado](https://borotec.com.br/blog/nr-33-espaco-confinado-detector-de-gas/)
+- [Certificações ATEX e IECEx](https://borotec.com.br/blog/certificacoes-atex-iecex/)
+- [Todos os artigos](https://borotec.com.br/blog/)
+
+## Empresa
+
+- [Sobre a BOROTEC](https://borotec.com.br/sobre/)
+- [Contato e orçamento](https://borotec.com.br/contato/)
