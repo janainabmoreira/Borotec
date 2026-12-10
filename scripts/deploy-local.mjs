@@ -184,13 +184,17 @@ const showDialog = (lines, indent = "      ") => {
   for (const l of lines) console.log(`${indent}${l}`);
 };
 
+const SYSTEM_FILES = /^(?:desktop\.ini|thumbs\.db|\.ds_store)$/i;
+
 function listDist() {
   const out = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p);
-      else out.push(path.relative(distDir, p).split(path.sep).join("/"));
+      // Arquivos de sistema (o Windows cria desktop.ini nas pastas, e o Vite
+      // copia o de public/ para o dist): não vão para o servidor.
+      else if (!SYSTEM_FILES.test(e.name)) out.push(path.relative(distDir, p).split(path.sep).join("/"));
     }
   })(distDir);
   const rest = out.filter((f) => f !== "app-shell.html" && f !== ".htaccess").sort();
