@@ -23,6 +23,7 @@ const emptyLine: Omit<DbProductLine, 'created_at' | 'updated_at'> = {
   icon_name: 'Wrench', accent: 'cyan', image_url: null,
   card_description: '', menu_description: '', hero_description: '',
   seo_title: '', seo_description: '',
+  intro: '', faqs: [],
   filter_labels: { probe: 'Sonda', cable: 'Cabo', camera: 'Câmera', ip: 'Proteção' },
   card_labels: { probe: 'Sonda', cable: 'Cabo', camera: 'Câmera', ip: 'Proteção' },
   sort_order: 0, active: true,
@@ -223,6 +224,10 @@ const AdminLineForm = () => {
       hero_description: line.hero_description.trim(),
       seo_title: line.seo_title?.trim() || null,
       seo_description: line.seo_description?.trim() || null,
+      intro: line.intro?.trim() || null,
+      faqs: (line.faqs ?? [])
+        .map(f => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter(f => f.question && f.answer),
       filter_labels: line.filter_labels,
       card_labels: line.card_labels,
       sort_order: line.sort_order,
@@ -464,6 +469,38 @@ const AdminLineForm = () => {
               <textarea className={`${inputCls} h-20 resize-y py-2`} value={line.seo_description ?? ''}
                 onChange={e => setL('seo_description', e.target.value)}
                 placeholder="Descreva a linha em ~155 caracteres. Se vazio, usa a descrição da página." maxLength={200} />
+            </div>
+          </Section>
+
+          <Section title="Texto e perguntas frequentes (abaixo dos produtos)">
+            <div>
+              <label className={labelCls}>Texto da linha</label>
+              <p className="text-xs text-primary-foreground/40 mb-2">
+                Aparece abaixo dos produtos, com o título “Como escolher na {line.badge || 'Linha X'}”.
+                Separe parágrafos com uma linha em branco. Use <code>### </code> para subtítulo,
+                tabelas Markdown e links no formato [texto](/endereço).
+              </p>
+              <textarea className={`${inputCls} h-64 resize-y py-2 font-mono text-xs`} value={line.intro ?? ''}
+                onChange={e => setL('intro', e.target.value)} />
+            </div>
+            <div className="space-y-3">
+              <label className={labelCls}>Perguntas frequentes</label>
+              {(line.faqs ?? []).map((f, i) => (
+                <div key={i} className="rounded-lg border border-primary-foreground/10 p-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input className={inputCls} value={f.question} placeholder="Pergunta"
+                      onChange={e => setL('faqs', (line.faqs ?? []).map((x, j) => j === i ? { ...x, question: e.target.value } : x))} />
+                    <button type="button" className="text-xs text-red-400 hover:text-red-300 px-2"
+                      onClick={() => setL('faqs', (line.faqs ?? []).filter((_, j) => j !== i))}>Remover</button>
+                  </div>
+                  <textarea className={`${inputCls} h-20 resize-y py-2`} value={f.answer} placeholder="Resposta"
+                    onChange={e => setL('faqs', (line.faqs ?? []).map((x, j) => j === i ? { ...x, answer: e.target.value } : x))} />
+                </div>
+              ))}
+              <button type="button" className="text-xs text-cyan hover:underline"
+                onClick={() => setL('faqs', [...(line.faqs ?? []), { question: '', answer: '' }])}>
+                + Adicionar pergunta
+              </button>
             </div>
           </Section>
 

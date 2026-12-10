@@ -18,6 +18,7 @@ import { ICON_MAP } from '@/lib/iconMap';
 import { getAccentClasses } from '@/lib/accentColors';
 import { MAX_SPEC_FILTERS, naturalSort, specFilterKey } from '@/lib/specFilters';
 import NotFound from '@/pages/NotFound';
+import { IntroText, FaqList } from '@/components/RichText';
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
@@ -248,6 +249,7 @@ const LineProducts = () => {
   }
 
   const IconComponent = ICON_MAP[line.icon_name] ?? Wrench;
+  const faqs = (line.faqs ?? []).filter(f => f?.question && f?.answer);
   const accent = getAccentClasses(line.accent);
   const cardLabels = { ...DEFAULT_FILTER_LABELS, ...line.card_labels };
   const [heroTitleStart, heroTitleEnd] = splitHeroTitle(line.name);
@@ -264,6 +266,15 @@ const LineProducts = () => {
           { name: line.section_name, path: `/${line.section_slug}` },
           { name: line.name, path: line.path },
         ]}
+        jsonLd={faqs.length ? [{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map(f => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') },
+          })),
+        }] : undefined}
         ready={!loadingProducts}
       />
 
@@ -426,6 +437,29 @@ const LineProducts = () => {
               </div>
             </div>
           </section>
+
+          {(line.intro || faqs.length > 0) && (
+            <section className="bg-charcoal py-12 md:py-16">
+              <div className="container-wide mx-auto px-4 md:px-8 max-w-4xl">
+                {line.intro && (
+                  <>
+                    <h2 className="font-heading text-2xl md:text-3xl font-black text-primary-foreground mb-6">
+                      Como escolher na {line.badge}
+                    </h2>
+                    <IntroText text={line.intro} />
+                  </>
+                )}
+                {faqs.length > 0 && (
+                  <div className={line.intro ? 'mt-12' : ''}>
+                    <h2 className="font-heading text-2xl md:text-3xl font-black text-primary-foreground mb-6">
+                      Perguntas frequentes
+                    </h2>
+                    <FaqList faqs={faqs} />
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </main>
 
         <Footer />

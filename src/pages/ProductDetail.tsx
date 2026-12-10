@@ -16,6 +16,7 @@ import { usePrerenderSignal } from '@/hooks/usePrerenderSignal';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useProductLines } from '@/hooks/useProductLines';
 import { ICON_MAP } from '@/lib/iconMap';
+import { IntroText } from '@/components/RichText';
 import {
   ArrowLeft, Plus, Check, MessageCircle, ChevronRight,
   Camera, Battery, Monitor, Briefcase, ChevronLeft,
@@ -622,95 +623,6 @@ const VideoCard = ({ title, duration, url }: { title: string; duration: string; 
 );
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-
-// ── Texto com links ──────────────────────────────────────────────────────────
-// O texto de introdução vem do admin como texto puro; trechos no formato
-// [texto](/endereço) viram link (interno via <Link>, externo em nova aba).
-
-const LINK_RE = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-
-const TextWithLinks = ({ text }: { text: string }) => {
-  const parts: React.ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(LINK_RE)) {
-    const [whole, label, href] = m;
-    parts.push(text.slice(last, m.index));
-    // Só é externo se tiver esquema (https:, mailto:…); "linha-t/x" sem "/"
-    // é interno e o <Link> o torna absoluto.
-    parts.push(/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)
-      ? <a key={m.index} href={href} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">{label}</a>
-      : <Link key={m.index} to={href} className="text-cyan hover:underline">{label}</Link>);
-    last = m.index! + whole.length;
-  }
-  parts.push(text.slice(last));
-  return <>{parts}</>;
-};
-
-// ── Texto de introdução ──────────────────────────────────────────────────────
-// Blocos separados por linha em branco. Um bloco cujas linhas começam com "|"
-// é uma tabela Markdown (a linha "|---|" é ignorada); um bloco que começa com
-// "### " é um subtítulo; o resto é parágrafo. Links funcionam em todos.
-
-type IntroBlock =
-  | { kind: 'p'; text: string }
-  | { kind: 'h'; text: string }
-  | { kind: 'table'; head: string[]; rows: string[][] };
-
-const splitRow = (line: string) =>
-  line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
-
-function parseIntro(text: string): IntroBlock[] {
-  return text.replace(/\r\n/g, '\n').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map((block): IntroBlock => {
-    const lines = block.split('\n');
-    if (lines.every(l => l.trim().startsWith('|'))) {
-      const rows = lines.filter(l => !/^\|?\s*:?-{2,}/.test(l.trim())).map(splitRow);
-      return { kind: 'table', head: rows[0] ?? [], rows: rows.slice(1) };
-    }
-    if (block.startsWith('### ')) return { kind: 'h', text: block.slice(4) };
-    return { kind: 'p', text: block };
-  });
-}
-
-const IntroText = ({ text }: { text: string }) => (
-  <div className="space-y-4">
-    {parseIntro(text).map((b, i) => {
-      if (b.kind === 'h') {
-        return <h3 key={i} className="font-heading font-bold text-base text-primary-foreground pt-2"><TextWithLinks text={b.text} /></h3>;
-      }
-      if (b.kind === 'p') {
-        return (
-          <p key={i} className="text-sm text-primary-foreground/60 leading-relaxed border-l-2 border-cyan pl-4">
-            <TextWithLinks text={b.text} />
-          </p>
-        );
-      }
-      return (
-        <div key={i} className="overflow-x-auto rounded-xl border border-primary-foreground/10">
-          <table className="w-full text-sm font-body">
-            <thead className="bg-primary-foreground/5">
-              <tr>
-                {b.head.map((c, ci) => (
-                  <th key={ci} className="text-left font-semibold text-primary-foreground px-4 py-2.5 whitespace-nowrap"><TextWithLinks text={c} /></th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {b.rows.map((r, ri) => (
-                <tr key={ri} className="border-t border-primary-foreground/10">
-                  {r.map((c, ci) => (
-                    <td key={ci} className={`px-4 py-2.5 align-top ${ci === 0 ? 'font-semibold text-primary-foreground whitespace-nowrap' : 'text-primary-foreground/70'}`}>
-                      <TextWithLinks text={c} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-    })}
-  </div>
-);
 
 const TABS = ['Especificações Técnicas', 'Acessórios e Opcionais', 'Aplicações', 'FAQ', 'Vídeos'] as const;
 type Tab = typeof TABS[number];

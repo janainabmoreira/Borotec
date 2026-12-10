@@ -98,6 +98,10 @@ export type DbProductLine = {
   hero_description: string;
   seo_title: string | null;
   seo_description: string | null;
+  // Texto longo abaixo dos produtos (mesmo formato da introdução de produto)
+  // e perguntas frequentes da linha, que também viram schema FAQPage.
+  intro?: string | null;
+  faqs?: Array<{ question: string; answer: string }> | null;
   filter_labels: { probe?: string; cable?: string; camera?: string; ip?: string };
   card_labels: { probe?: string; cable?: string; camera?: string; ip?: string };
   sort_order: number;
