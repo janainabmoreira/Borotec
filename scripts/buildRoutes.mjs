@@ -5,7 +5,6 @@
 // just the static routes if Supabase is unreachable, so a build never
 // hard-fails because of it.
 import { STATIC_ROUTES } from './lineMap.mjs';
-import { blogPosts as staticBlogPosts } from '../src/data/blog.ts';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -30,15 +29,6 @@ export async function fetchBuildRoutes({ supabaseUrl, supabaseAnonKey }) {
   const sitemapMeta = new Map();
   for (const path of STATIC_ROUTES) {
     sitemapMeta.set(path, { lastmod: TODAY, ...(STATIC_META[path] ?? { changefreq: 'monthly', priority: '0.5' }) });
-  }
-
-  // Static fallback posts are shown at runtime for any slug not overridden by
-  // the DB (see src/pages/Blog.tsx / BlogPost.tsx) — mirror that here.
-  for (const post of staticBlogPosts) {
-    const path = `/blog/${post.id}`;
-    routes.add(path);
-    blogPosts.push(post.id);
-    sitemapMeta.set(path, { lastmod: post.date ?? TODAY, changefreq: 'yearly', priority: '0.6' });
   }
 
   if (!supabaseUrl || !supabaseAnonKey) {

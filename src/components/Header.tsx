@@ -5,13 +5,13 @@ import { stripSlash } from '@/lib/urls';
 import { Menu, X, ChevronDown, Search, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/logo-borotec.webp';
-import { blogPosts } from '@/data/blog';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProductPath } from '@/lib/productLines';
 import { useProductLines, groupLinesBySection } from '@/hooks/useProductLines';
 import { ICON_MAP } from '@/lib/iconMap';
 
 type DbProduct = { id: string; name: string; category: string; image_url: string | null };
+type DbPostHit = { id: string; title: string; excerpt: string; category: string; image: string };
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,6 +20,7 @@ const Header = () => {
   const [openMobileSection, setOpenMobileSection] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
+  const [dbPosts, setDbPosts] = useState<DbPostHit[]>([]);
   const searchRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,7 +30,17 @@ const Header = () => {
   // Busca produtos no Supabase quando o usuário digita
   useEffect(() => {
     const q = searchQuery.trim();
-    if (q.length < 2 || !isSupabaseConfigured) { setDbProducts([]); return; }
+    if (q.length < 2 || !isSupabaseConfigured) { setDbProducts([]); setDbPosts([]); return; }
+    // Vírgula, parênteses e % quebram o filtro .or() do PostgREST.
+    const term = q.replace(/[,()%*]/g, ' ').trim();
+    supabase
+      .from('blog_posts')
+      .select('id, title, excerpt, category, image')
+      .eq('active', true)
+      .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%,category.ilike.%${term}%`)
+      .order('date', { ascending: false })
+      .limit(3)
+      .then(({ data }) => setDbPosts(data ?? []));
     supabase
       .from('products')
       .select('id, name, category, image_url')
@@ -39,17 +50,10 @@ const Header = () => {
       .then(({ data }) => setDbProducts(data ?? []));
   }, [searchQuery]);
 
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q.length < 2) return { posts: [] };
-    return {
-      posts: blogPosts.filter((p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.excerpt.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      ).slice(0, 3),
-    };
-  }, [searchQuery]);
+  const searchResults = useMemo(
+    () => ({ posts: searchQuery.trim().length < 2 ? [] : dbPosts }),
+    [searchQuery, dbPosts],
+  );
 
   const hasResults = dbProducts.length > 0 || searchResults.posts.length > 0;
   const showDropdown = searchQuery.trim().length >= 2;

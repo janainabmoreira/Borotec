@@ -6,12 +6,14 @@ import TiptapLink from '@tiptap/extension-link';
 import TiptapImage from '@tiptap/extension-image';
 import Underline from '@tiptap/extension-underline';
 import Placeholder from '@tiptap/extension-placeholder';
+import { TableKit } from '@tiptap/extension-table';
 import { supabase } from '@/lib/supabase';
 import type { DbBlogPost } from '@/types/database';
 import {
   ArrowLeft, Loader2, Save, Plus, Trash2, ChevronDown, ChevronUp,
   Upload, X, ImageIcon, Image, Bold, Italic, UnderlineIcon, Heading2, Heading3,
   List, ListOrdered, Quote, LinkIcon, Undo2, Redo2,
+  Table2, Rows3, Columns3, Grid2x2X,
 } from 'lucide-react';
 
 type FaqRow = { q: string; a: string };
@@ -191,6 +193,21 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
       <ToolbarButton title="Citação" active={editor.isActive('blockquote')}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}><Quote className="w-4 h-4" /></ToolbarButton>
       <div className="w-px h-5 bg-primary-foreground/10 mx-1" />
+      <ToolbarButton title="Inserir tabela"
+        onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 className="w-4 h-4" /></ToolbarButton>
+      {editor.isActive('table') && (
+        <>
+          <ToolbarButton title="Adicionar linha abaixo"
+            onClick={() => editor.chain().focus().addRowAfter().run()}><Rows3 className="w-4 h-4" /></ToolbarButton>
+          <ToolbarButton title="Adicionar coluna à direita"
+            onClick={() => editor.chain().focus().addColumnAfter().run()}><Columns3 className="w-4 h-4" /></ToolbarButton>
+          <ToolbarButton title="Excluir linha"
+            onClick={() => editor.chain().focus().deleteRow().run()}><Trash2 className="w-4 h-4" /></ToolbarButton>
+          <ToolbarButton title="Excluir tabela"
+            onClick={() => editor.chain().focus().deleteTable().run()}><Grid2x2X className="w-4 h-4" /></ToolbarButton>
+        </>
+      )}
+      <div className="w-px h-5 bg-primary-foreground/10 mx-1" />
       <ToolbarButton title="Link" active={editor.isActive('link')} onClick={setLink}><LinkIcon className="w-4 h-4" /></ToolbarButton>
       <ToolbarButton title="Inserir imagem" disabled={uploading} onClick={() => imgInputRef.current?.click()}>
         {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />}
@@ -214,6 +231,7 @@ const ContentEditor = ({ value, onChange }: { value: string; onChange: (v: strin
       StyledImage,
       TiptapLink.configure({ openOnClick: false, HTMLAttributes: { class: 'text-cyan underline' } }),
       Placeholder.configure({ placeholder: 'Escreva o conteúdo do artigo…' }),
+      TableKit.configure({ table: { resizable: false } }),
     ],
     content: value,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
@@ -234,6 +252,7 @@ const ContentEditor = ({ value, onChange }: { value: string; onChange: (v: strin
           '[&_blockquote]:border-l-2 [&_blockquote]:border-cyan/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-primary-foreground/70',
           '[&_a]:text-cyan [&_a]:underline',
           '[&_img]:rounded-xl [&_img]:my-4',
+          '[&_table]:w-full [&_table]:my-4 [&_table]:border-collapse [&_th]:border [&_td]:border [&_th]:border-primary-foreground/20 [&_td]:border-primary-foreground/20 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:text-left [&_th]:bg-primary-foreground/10 [&_th_p]:mb-0 [&_td_p]:mb-0 [&_.selectedCell]:bg-cyan/20',
           '[&_p.is-editor-empty:first-child::before]:text-primary-foreground/30 [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_p.is-editor-empty:first-child::before]:float-left [&_p.is-editor-empty:first-child::before]:pointer-events-none [&_p.is-editor-empty:first-child::before]:h-0',
         ].join(' '),
       },

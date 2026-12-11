@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { Linkedin, Youtube, Clock, MapPin, Phone, Mail } from 'lucide-react';
+import { Instagram, Linkedin, Youtube, Clock, MapPin, Phone, Mail } from 'lucide-react';
 import { useWhatsAppMessage, WHATSAPP_FALLBACK_URL } from '@/hooks/useWhatsAppMessage';
 import { useProductLines, groupLinesBySection } from '@/hooks/useProductLines';
 
@@ -70,6 +70,10 @@ const Footer = () => {
               Atendimento personalizado para inspeção industrial em todo o Brasil.
             </p>
             <div className="flex gap-2">
+              <a href="https://www.instagram.com/borotecindustrial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram BOROTEC"
+                className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center text-primary-foreground/50 hover:bg-accent hover:text-accent-foreground transition-all duration-300">
+                <Instagram className="w-3.5 h-3.5" />
+              </a>
               <a href="https://www.linkedin.com/company/borotec-industrial" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn BOROTEC"
                 className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center text-primary-foreground/50 hover:bg-accent hover:text-accent-foreground transition-all duration-300">
                 <Linkedin className="w-3.5 h-3.5" />
