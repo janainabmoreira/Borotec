@@ -77,6 +77,7 @@ const localBusinessSchema = {
     closes: '18:00',
   },
   sameAs: [
+    'https://www.instagram.com/borotecindustrial/',
     'https://www.linkedin.com/company/borotec-industrial',
     'https://www.youtube.com/@Borotecindustrial',
   ],
