@@ -59,7 +59,7 @@ const CategoryIndex = ({ sectionSlug }: { sectionSlug: string }) => {
                 )}
                 <p className="font-body text-lg text-primary-foreground/60">
                   {isBoroscopios
-                    ? 'Explore nossas linhas de boroscópios e videoscópios industriais. Cada linha foi desenvolvida para atender necessidades específicas da indústria.'
+                    ? 'A BOROTEC Industrial oferece boroscópios, videoscópios, câmeras de poço, câmeras telescópicas e robôs para inspeção industrial sem desmontagem. Escolha a linha pela sua aplicação: tubulações, máquinas e motores, poços, dutos de grande porte, altura ou aplicações especiais.'
                     : `Explore nossas linhas de ${sectionName.toLowerCase()}. Cada linha foi desenvolvida para atender necessidades específicas da indústria.`}
                 </p>
               </div>

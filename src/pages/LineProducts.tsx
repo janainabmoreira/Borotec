@@ -252,7 +252,11 @@ const LineProducts = () => {
   const faqs = (line.faqs ?? []).filter(f => f?.question && f?.answer);
   const accent = getAccentClasses(line.accent);
   const cardLabels = { ...DEFAULT_FILTER_LABELS, ...line.card_labels };
-  const [heroTitleStart, heroTitleEnd] = splitHeroTitle(line.name);
+  // H1 descritivo: a parte do seo_title antes do primeiro " | " (ex.: "Boroscópios
+  // para Máquinas e Motores"). O Google usa o H1 como nome do sitelink, e só
+  // "Máquinas e Motores" não diz o que é. Sem seo_title, fica o nome da linha.
+  const heroTitle = line.seo_title?.split(' | ')[0]?.trim() || line.name;
+  const [heroTitleStart, heroTitleEnd] = splitHeroTitle(heroTitle);
 
   return (
     <>

@@ -45,15 +45,15 @@ export const STATIC_SEO: Record<string, SeoEntry> = {
     breadcrumb: 'Detector de Gás',
   },
   '/sobre': {
-    title: 'Sobre a BOROTEC | +20 Anos em Metrologia Óptica Industrial',
+    title: 'Sobre a BOROTEC Industrial | Inspeção Industrial desde 2003',
     description:
-      'Conheça a BOROTEC, empresa brasileira de boroscópios e videoscópios industriais. Desde 2003 atendendo a indústria com suporte técnico em todo o Brasil.',
+      'Conheça a BOROTEC: boroscópios, videoscópios, câmeras termográficas e detectores de gás para a indústria desde 2003, com suporte técnico em todo o Brasil.',
     breadcrumb: 'Sobre',
   },
   '/contato': {
-    title: 'Fale Conosco | BOROTEC Industrial',
+    title: 'Contato e Orçamento | BOROTEC Industrial',
     description:
-      'Entre em contato com a BOROTEC Industrial. Solicite orçamento de equipamentos de inspeção industrial por formulário, e-mail ou WhatsApp.',
+      'Peça orçamento à BOROTEC pelo WhatsApp (11) 93287-6195, telefone (11) 2549-8212 ou e-mail vendas@borotec.com.br. Atendemos todo o Brasil.',
     breadcrumb: 'Contato',
   },
   '/privacidade': {
