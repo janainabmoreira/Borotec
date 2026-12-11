@@ -203,11 +203,12 @@ const Contact = () => {
               </nav>
               
               <h1 className="font-heading text-4xl md:text-5xl font-black text-primary-foreground mb-6">
-                Entre em <span className="text-gradient">Contato</span>
+                Fale com a BOROTEC e <span className="text-gradient">peça seu orçamento</span>
               </h1>
               <p className="font-body text-lg text-primary-foreground/60">
-                Estamos prontos para atender suas necessidades. Fale com nossa equipe 
-                de especialistas e descubra a solução ideal para sua empresa.
+                Atendimento pelo WhatsApp (11) 93287-6195, telefone (11) 2549-8212 ou
+                e-mail vendas@borotec.com.br. Nossa equipe técnica ajuda você a escolher
+                o equipamento de inspeção ideal para sua aplicação.
               </p>
             </div>
           </div>

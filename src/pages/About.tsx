@@ -63,8 +63,9 @@ const About = () => {
                 Sobre a <span className="text-gradient">BOROTEC Industrial</span>
               </h1>
               <p className="font-body text-lg text-primary-foreground/60">
-                Mais de duas décadas dedicadas à excelência em metrologia óptica industrial, 
-                construindo parcerias sólidas e impulsionando a indústria brasileira.
+                Desde 2003, a BOROTEC Industrial fornece boroscópios, videoscópios, câmeras
+                termográficas e detectores de gás para inspeção industrial, com suporte técnico
+                especializado em todo o Brasil.
               </p>
             </div>
           </div>

@@ -55,8 +55,11 @@ const HeroSection = () => {
             </h1>
 
             <p className="font-body text-base md:text-lg text-primary-foreground/70 leading-relaxed mb-6 md:mb-10 animate-fade-up" style={{ animationDelay: '0.2s' }}>
-              Soluções completas em endoscopia e metrologia óptica para otimizar
-              seus processos de manutenção e controle de qualidade.
+              Também fornecemos{' '}
+              <Link to="/termografia" className="text-cyan underline-offset-4 hover:underline">câmeras termográficas</Link>{' '}
+              e{' '}
+              <Link to="/detector-de-gas" className="text-cyan underline-offset-4 hover:underline">detectores de gás</Link>{' '}
+              para manutenção, segurança e controle de qualidade na indústria.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 animate-fade-up" style={{ animationDelay: '0.3s' }}>
