@@ -15,7 +15,6 @@ import {
 import { supabase } from '@/lib/supabase';
 import { usePrerenderSignal } from '@/hooks/usePrerenderSignal';
 import type { DbBlogPost } from '@/types/database';
-import { blogPosts as staticPosts } from '@/data/blog';
 
 const WEB3FORMS_ACCESS_KEY = '5925cc10-7d22-4eff-a5eb-242540505331';
 
@@ -26,22 +25,6 @@ type BlogComment = {
   reply: string | null;
   created_at: string;
 };
-
-const staticAsDb: DbBlogPost[] = staticPosts.map((p) => ({
-  id: p.id,
-  title: p.title,
-  excerpt: p.excerpt,
-  category: p.category,
-  author: 'Equipe BOROTEC',
-  date: p.date,
-  read_time: p.readTime,
-  image: p.image,
-  content: p.content,
-  faqs: p.faqs ?? [],
-  active: true,
-  created_at: p.date,
-  updated_at: p.date,
-}));
 
 // [texto](endereço) do conteúdo do post (vem do admin). Endereço interno sem
 // "/" inicial viraria link relativo à página do post (/blog/x/linha-t) —
@@ -67,12 +50,7 @@ const BlogPost = () => {
       .eq('active', true)
       .order('date', { ascending: false })
       .then(({ data }) => {
-        const fromDb = data ?? [];
-        const dbIds = new Set(fromDb.map((p) => p.id));
-        const merged = [
-          ...fromDb,
-          ...staticAsDb.filter((p) => !dbIds.has(p.id)),
-        ].sort((a, b) => b.date.localeCompare(a.date));
+        const merged = data ?? [];
         setAllPosts(merged);
         setLoading(false);
       });
@@ -147,7 +125,9 @@ const BlogPost = () => {
         }
         if (block.startsWith('- ') || block.includes('\n- ')) {
           const items = block.split('\n').filter((l) => l.startsWith('- '))
-            .map((l) => `<li>${l.slice(2)}</li>`).join('');
+            .map((l) => `<li>${l.slice(2)
+              .replace(/\*\*(.+?)\*\*/g, '<strong class="text-primary-foreground">$1</strong>')
+              .replace(/\[(.+?)\]\((.+?)\)/g, markdownLink)}</li>`).join('');
           return `<ul class="list-disc pl-6 space-y-1">${items}</ul>`;
         }
         if (block.includes('|')) {

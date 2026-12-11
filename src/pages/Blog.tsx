@@ -10,23 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, ArrowRight, X, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { DbBlogPost } from '@/types/database';
-import { blogPosts as staticPosts } from '@/data/blog';
-
-const staticAsDb: DbBlogPost[] = staticPosts.map((p) => ({
-  id: p.id,
-  title: p.title,
-  excerpt: p.excerpt,
-  category: p.category,
-  author: 'Equipe BOROTEC',
-  date: p.date,
-  read_time: p.readTime,
-  image: p.image,
-  content: p.content,
-  faqs: p.faqs ?? [],
-  active: true,
-  created_at: p.date,
-  updated_at: p.date,
-}));
 
 const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,12 +24,7 @@ const Blog = () => {
       .eq('active', true)
       .order('date', { ascending: false })
       .then(({ data }) => {
-        const fromDb = data ?? [];
-        const dbIds = new Set(fromDb.map((p) => p.id));
-        const merged = [
-          ...fromDb,
-          ...staticAsDb.filter((p) => !dbIds.has(p.id)),
-        ].sort((a, b) => b.date.localeCompare(a.date));
+        const merged = data ?? [];
         setBlogPosts(merged);
         setLoading(false);
       });

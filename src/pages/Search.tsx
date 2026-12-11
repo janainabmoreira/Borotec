@@ -4,9 +4,9 @@ import { Link } from '@/components/Link';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { blogPosts } from '@/data/blog';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Search, BookOpen, ArrowRight, X } from 'lucide-react';
-import type { BlogPost } from '@/data/blog';
+type BlogPost = { id: string; title: string; excerpt: string; category: string; image: string };
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -28,14 +28,19 @@ const Search = () => {
 
   const q = (searchParams.get('q') ?? '').toLowerCase().trim();
 
-  const matchedPosts: BlogPost[] = q
-    ? blogPosts.filter(
-        p =>
-          p.title.toLowerCase().includes(q) ||
-          p.excerpt.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
-      )
-    : [];
+  const [matchedPosts, setMatchedPosts] = useState<BlogPost[]>([]);
+  useEffect(() => {
+    if (!q || !isSupabaseConfigured) { setMatchedPosts([]); return; }
+    // Vírgula, parênteses e % quebram o filtro .or() do PostgREST.
+    const term = q.replace(/[,()%*]/g, ' ').trim();
+    supabase
+      .from('blog_posts')
+      .select('id, title, excerpt, category, image')
+      .eq('active', true)
+      .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%,category.ilike.%${term}%`)
+      .order('date', { ascending: false })
+      .then(({ data }) => setMatchedPosts(data ?? []));
+  }, [q]);
 
   const totalResults = matchedPosts.length;
 
