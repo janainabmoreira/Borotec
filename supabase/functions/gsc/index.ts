@@ -28,16 +28,19 @@ const b64url = (data: ArrayBuffer | string) => {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-let cachedToken: { token: string; exp: number } | null = null;
+const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+const VERIFY_SCOPE = "https://www.googleapis.com/auth/siteverification";
+const cachedTokens = new Map<string, { token: string; exp: number }>();
 
-async function googleToken(sa: ServiceAccount): Promise<string> {
+async function googleToken(sa: ServiceAccount, scope = GSC_SCOPE): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  if (cachedToken && cachedToken.exp - 60 > now) return cachedToken.token;
+  const cached = cachedTokens.get(scope);
+  if (cached && cached.exp - 60 > now) return cached.token;
   const tokenUri = sa.token_uri ?? "https://oauth2.googleapis.com/token";
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/webmasters.readonly",
+    scope,
     aud: tokenUri,
     iat: now,
     exp: now + 3600,
@@ -56,8 +59,31 @@ async function googleToken(sa: ServiceAccount): Promise<string> {
   });
   const data = await res.json();
   if (!res.ok || !data.access_token) throw new Error(`google_auth: ${data.error_description ?? data.error ?? res.status}`);
-  cachedToken = { token: data.access_token, exp: now + (data.expires_in ?? 3600) };
-  return cachedToken.token;
+  cachedTokens.set(scope, { token: data.access_token, exp: now + (data.expires_in ?? 3600) });
+  return data.access_token;
+}
+
+// Verificação do domínio pela própria conta de serviço (TXT no DNS), para quando o
+// Search Console não aceita adicioná-la como usuária. Ações: "verify_token" devolve o
+// valor do TXT; "verify" confirma e torna a conta de serviço proprietária verificada.
+async function siteVerification(sa: ServiceAccount, site: string, action: string) {
+  const domain = site.replace(/^sc-domain:/, "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const token = await googleToken(sa, VERIFY_SCOPE);
+  const resource = { site: { type: "INET_DOMAIN", identifier: domain } };
+  const url = action === "verify_token"
+    ? "https://www.googleapis.com/siteVerification/v1/token"
+    : "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=DNS_TXT";
+  const body = action === "verify_token" ? { ...resource, verificationMethod: "DNS_TXT" } : resource;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) return json({ error: "erro_verificacao", detail: data?.error?.message ?? String(res.status) }, 502);
+  return json(action === "verify_token"
+    ? { domain, txt: data.token, sa: sa.client_email }
+    : { ok: true, domain, owners: data.owners ?? [] });
 }
 
 type Row = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
@@ -104,6 +130,20 @@ Deno.serve(async (req) => {
   // 3. Período pedido e período anterior do mesmo tamanho.
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* corpo vazio */ }
+  if (body.action === "add_site") {
+    // Depois de verificar, a conta de serviço precisa incluir a propriedade na própria lista do Search Console.
+    try {
+      const token = await googleToken(sa, "https://www.googleapis.com/auth/webmasters");
+      const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}`, {
+        method: "PUT", headers: { Authorization: `Bearer ${token}` },
+      });
+      return json({ ok: res.ok, status: res.status, detail: res.ok ? "" : await res.text() }, res.ok ? 200 : 502);
+    } catch (e) { return json({ error: "erro_verificacao", detail: e instanceof Error ? e.message : String(e) }, 502); }
+  }
+  if (body.action === "verify_token" || body.action === "verify") {
+    try { return await siteVerification(sa, site, body.action); }
+    catch (e) { return json({ error: "erro_verificacao", detail: e instanceof Error ? e.message : String(e) }, 502); }
+  }
   const { startDate, endDate } = body;
   if (!isDate(startDate) || !isDate(endDate) || startDate > endDate) return json({ error: "periodo_invalido" }, 400);
   const days = Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86400000) + 1;
