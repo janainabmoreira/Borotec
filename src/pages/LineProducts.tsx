@@ -19,6 +19,7 @@ import { getAccentClasses } from '@/lib/accentColors';
 import { MAX_SPEC_FILTERS, naturalSort, specFilterKey } from '@/lib/specFilters';
 import NotFound from '@/pages/NotFound';
 import { IntroText, FaqList } from '@/components/RichText';
+import LinhaTGuide, { LINHA_T_SEO, LINHA_T_FAQS } from '@/content/linhaT';
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
@@ -249,21 +250,27 @@ const LineProducts = () => {
   }
 
   const IconComponent = ICON_MAP[line.icon_name] ?? Wrench;
-  const faqs = (line.faqs ?? []).filter(f => f?.question && f?.answer);
+  // Linha T: guia, tabela, FAQ e SEO revisados vivem em src/content/linhaT.tsx
+  // (o banco ainda tem dados divergentes dos catálogos).
+  const isLinhaT = line.id === 'linha-t';
+  const faqs = (isLinhaT ? LINHA_T_FAQS : (line.faqs ?? [])).filter(f => f?.question && f?.answer);
+  const seoTitle = isLinhaT ? LINHA_T_SEO.title : line.seo_title;
+  const seoDescription = isLinhaT ? LINHA_T_SEO.description : line.seo_description;
+  const heroDescription = isLinhaT ? LINHA_T_SEO.heroDescription : line.hero_description;
   const accent = getAccentClasses(line.accent);
   const cardLabels = { ...DEFAULT_FILTER_LABELS, ...line.card_labels };
   // H1 descritivo: a parte do seo_title antes do primeiro " | " (ex.: "Boroscópios
   // para Máquinas e Motores"). O Google usa o H1 como nome do sitelink, e só
   // "Máquinas e Motores" não diz o que é. Sem seo_title, fica o nome da linha.
-  const heroTitle = line.seo_title?.split(' | ')[0]?.trim() || line.name;
+  const heroTitle = seoTitle?.split(' | ')[0]?.trim() || line.name;
   const [heroTitleStart, heroTitleEnd] = splitHeroTitle(heroTitle);
 
   return (
     <>
       <Seo
         path={line.path}
-        title={line.seo_title || withBrand(`${line.name} | ${line.badge}`)}
-        description={line.seo_description || line.hero_description}
+        title={seoTitle || withBrand(`${line.name} | ${line.badge}`)}
+        description={seoDescription || heroDescription}
         ogImage={line.image_url || undefined}
         ogImageAlt={line.image_url ? `${line.badge} — ${line.name}` : undefined}
         breadcrumbs={[
@@ -314,7 +321,7 @@ const LineProducts = () => {
                     {heroTitleStart}<span className="text-gradient">{heroTitleEnd}</span>
                   </h1>
                   <p className="font-body text-base text-primary-foreground/60 max-w-2xl">
-                    {line.hero_description}
+                    {heroDescription}
                   </p>
                 </div>
                 <Button
@@ -442,10 +449,11 @@ const LineProducts = () => {
             </div>
           </section>
 
-          {(line.intro || faqs.length > 0) && (
+          {(isLinhaT || line.intro || faqs.length > 0) && (
             <section className="bg-charcoal py-12 md:py-16">
-              <div className="container-wide mx-auto px-4 md:px-8 max-w-4xl">
-                {line.intro && (
+              <div className={`container-wide mx-auto px-4 md:px-8 ${isLinhaT ? 'max-w-6xl' : 'max-w-4xl'}`}>
+                {isLinhaT && <LinhaTGuide onWhatsApp={() => openWhatsApp(line.id)} />}
+                {!isLinhaT && line.intro && (
                   <>
                     <h2 className="font-heading text-2xl md:text-3xl font-black text-primary-foreground mb-6">
                       Como escolher na {line.badge}
@@ -454,7 +462,7 @@ const LineProducts = () => {
                   </>
                 )}
                 {faqs.length > 0 && (
-                  <div className={line.intro ? 'mt-12' : ''}>
+                  <div className={isLinhaT || line.intro ? 'mt-12' : ''}>
                     <h2 className="font-heading text-2xl md:text-3xl font-black text-primary-foreground mb-6">
                       Perguntas frequentes
                     </h2>
