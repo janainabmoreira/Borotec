@@ -1,6 +1,6 @@
 import { useUTMCapture } from '@/hooks/useUTMCapture';
 import Seo from '@/seo/Seo';
-import { STATIC_SEO } from '@/seo/routes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useProductLines } from '@/hooks/useProductLines';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
@@ -90,14 +90,16 @@ const Index = () => {
   // HTML para o Google ver os links. (O <Seo /> espera o próprio <head>.)
   const { loading: loadingLines } = useProductLines();
 
+  const seo = usePageSeo('/');
+
   return (
     <>
       <Seo
         path="/"
-        title={STATIC_SEO['/'].title}
-        description={STATIC_SEO['/'].description}
+        title={seo.title}
+        description={seo.description}
         jsonLd={[websiteSchema, organizationSchema, localBusinessSchema]}
-        ready={!loadingLines}
+        ready={!loadingLines && !seo.loading}
       />
       <div className="min-h-screen">
         <Header />

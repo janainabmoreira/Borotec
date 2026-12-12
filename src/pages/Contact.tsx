@@ -4,7 +4,7 @@ import { useGclidCapture } from '@/hooks/useGclidCapture';
 import { useWhatsAppMessage } from '@/hooks/useWhatsAppMessage';
 import { pushFormSubmit } from '@/lib/tracking';
 import Seo from '@/seo/Seo';
-import { STATIC_SEO } from '@/seo/routes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -177,12 +177,15 @@ const Contact = () => {
     }
   ];
 
+  const seo = usePageSeo('/contato');
+
   return (
     <>
       <Seo
         path="/contato"
-        title={STATIC_SEO['/contato'].title}
-        description={STATIC_SEO['/contato'].description}
+        title={seo.title}
+        description={seo.description}
+        ready={!seo.loading}
         breadcrumbs={[{ name: 'Contato', path: '/contato' }]}
       />
     <div className="min-h-screen bg-charcoal">

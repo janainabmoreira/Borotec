@@ -18,10 +18,11 @@ import { useProductLines, invalidateLinesCache } from '@/hooks/useProductLines';
 import { getAccentClasses } from '@/lib/accentColors';
 import { ICON_MAP } from '@/lib/iconMap';
 
-type Tab = 'produtos' | 'blog' | 'leads' | 'analytics' | 'linhas' | 'google';
+type Tab = 'produtos' | 'blog' | 'leads' | 'analytics' | 'linhas' | 'paginas' | 'google';
 
 // Aba Google: carregada sob demanda (recharts fica fora do bundle do site).
 const GoogleTab = lazy(() => import('./admin/GoogleTab'));
+const PagesSeoTab = lazy(() => import('./admin/PagesSeoTab'));
 
 type PageView = {
   id: string;
@@ -88,6 +89,43 @@ const ProductsTab = () => {
   const productUrl = (p: { category: string; id: string }) =>
     `${lines.find(l => l.category === p.category)?.path ?? '/produtos'}/${p.id}`;
 
+  // Filtro: '' = todos; 'sec:<slug>' = categoria do menu; 'cat:<category>' = uma linha.
+  // Fica na URL (?linha=) para voltar ao mesmo filtro depois de editar um produto.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = searchParams.get('linha') ?? '';
+  const [query, setQuery] = useState('');
+  const setFilter = (v: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (v) next.set('linha', v); else next.delete('linha');
+    setSearchParams(next, { replace: true });
+  };
+
+  const sections = useMemo(() => {
+    const map = new Map<string, { slug: string; name: string; lines: typeof lines }>();
+    for (const l of lines) {
+      const s = map.get(l.section_slug) ?? { slug: l.section_slug, name: l.section_name, lines: [] };
+      s.lines.push(l);
+      map.set(l.section_slug, s);
+    }
+    return [...map.values()];
+  }, [lines]);
+
+  const countBy = (pred: (p: DbProduct) => boolean) => products.filter(pred).length;
+  const sectionOf = (category: string) => lines.find(l => l.category === category)?.section_slug;
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return products.filter(p => {
+      if (filter.startsWith('sec:') && sectionOf(p.category) !== filter.slice(4)) return false;
+      if (filter.startsWith('cat:') && p.category !== filter.slice(4)) return false;
+      if (filter === 'sem-linha' && sectionOf(p.category)) return false;
+      if (q && !`${p.name} ${p.id}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, filter, query, lines]);
+  const orphans = countBy(p => !sectionOf(p.category));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
@@ -98,6 +136,7 @@ const ProductsTab = () => {
           </h1>
           <p className="text-primary-foreground/50 text-sm mt-1">
             {products.length} produto{products.length !== 1 ? 's' : ''} cadastrado{products.length !== 1 ? 's' : ''}
+            {filtered.length !== products.length && <> · mostrando {filtered.length}</>}
           </p>
         </div>
         <Link to="/admin/produtos/novo"
@@ -106,6 +145,46 @@ const ProductsTab = () => {
           Novo Produto
         </Link>
       </div>
+
+      {!loading && products.length > 0 && (
+        <div className="mb-5 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {[{ v: '', label: 'Todos', n: products.length },
+              ...sections.map(s => ({ v: `sec:${s.slug}`, label: s.name, n: countBy(p => sectionOf(p.category) === s.slug) })),
+              ...(orphans ? [{ v: 'sem-linha', label: 'Sem linha ativa', n: orphans }] : []),
+            ].map(c => {
+              const active = filter === c.v || (c.v.startsWith('sec:') && filter.startsWith('cat:') && sectionOf(filter.slice(4)) === c.v.slice(4));
+              return (
+                <button key={c.v || 'todos'} onClick={() => setFilter(c.v)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${active ? 'bg-cyan text-charcoal' : 'bg-primary-foreground/5 text-primary-foreground/60 hover:text-primary-foreground hover:bg-primary-foreground/10'}`}>
+                  {c.label} <span className="opacity-60">({c.n})</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <select value={filter} onChange={e => setFilter(e.target.value)}
+              className="sm:w-80 bg-charcoal border border-primary-foreground/15 rounded-lg px-3 py-2 text-sm text-primary-foreground focus:outline-none focus:border-cyan">
+              <option value="">Todas as linhas</option>
+              {sections.map(s => (
+                <optgroup key={s.slug} label={s.name}>
+                  <option value={`sec:${s.slug}`}>Todas de {s.name}</option>
+                  {s.lines.map(l => (
+                    <option key={l.id} value={`cat:${l.category}`}>
+                      {l.badge} — {l.name} ({countBy(p => p.category === l.category)})
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary-foreground/30" />
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome ou código (ex.: BT-820)"
+                className="w-full bg-charcoal border border-primary-foreground/15 rounded-lg pl-9 pr-3 py-2 text-sm text-primary-foreground placeholder:text-primary-foreground/30 focus:outline-none focus:border-cyan" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-cyan" /></div>
@@ -130,7 +209,10 @@ const ProductsTab = () => {
               </tr>
             </thead>
             <tbody>
-              {products.map((p) => (
+              {filtered.length === 0 && (
+                <tr><td colSpan={5} className="px-4 py-10 text-center text-primary-foreground/40">Nenhum produto neste filtro.</td></tr>
+              )}
+              {filtered.map((p) => (
                 <tr key={p.id} className="border-b border-primary-foreground/5 hover:bg-primary-foreground/3 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -3012,7 +3094,7 @@ const Admin = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get('tab') as Tab;
-  const tab: Tab = ['produtos', 'linhas', 'blog', 'leads', 'analytics', 'google'].includes(rawTab) ? rawTab : 'produtos';
+  const tab: Tab = ['produtos', 'linhas', 'paginas', 'blog', 'leads', 'analytics', 'google'].includes(rawTab) ? rawTab : 'produtos';
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -3078,6 +3160,17 @@ const Admin = () => {
             Linhas
           </button>
           <button
+            onClick={() => setSearchParams({ tab: 'paginas' })}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              tab === 'paginas'
+                ? 'bg-charcoal text-primary-foreground shadow-sm'
+                : 'text-primary-foreground/50 hover:text-primary-foreground'
+            }`}
+          >
+            <Globe className="w-4 h-4" />
+            Páginas (SEO)
+          </button>
+          <button
             onClick={() => setSearchParams({ tab: 'blog' })}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               tab === 'blog'
@@ -3125,6 +3218,11 @@ const Admin = () => {
 
         {tab === 'produtos' && <ProductsTab />}
         {tab === 'linhas' && <LinesTab />}
+        {tab === 'paginas' && (
+          <Suspense fallback={<div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-cyan" /></div>}>
+            <PagesSeoTab />
+          </Suspense>
+        )}
         {tab === 'blog' && <BlogTab />}
         {tab === 'leads' && <LeadsTab />}
         {tab === 'analytics' && <AnalyticsTab />}

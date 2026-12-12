@@ -1,6 +1,6 @@
 import { Link } from '@/components/Link';
 import Seo from '@/seo/Seo';
-import { STATIC_SEO } from '@/seo/routes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CTASection from '@/components/CTASection';
@@ -33,12 +33,15 @@ const About = () => {
     { year: '2023', title: 'Consolidação', description: 'Consolidação como referência nacional em inspeção visual remota.' },
   ];
 
+  const seo = usePageSeo('/sobre');
+
   return (
     <>
       <Seo
         path="/sobre"
-        title={STATIC_SEO['/sobre'].title}
-        description={STATIC_SEO['/sobre'].description}
+        title={seo.title}
+        description={seo.description}
+        ready={!seo.loading}
         breadcrumbs={[{ name: 'Sobre', path: '/sobre' }]}
       />
     <div className="min-h-screen bg-charcoal">
