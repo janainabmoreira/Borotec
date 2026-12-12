@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import Seo from '@/seo/Seo';
-import { STATIC_SEO } from '@/seo/routes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useSearchParams } from 'react-router-dom';
 import { Link } from '@/components/Link';
 import Header from '@/components/Header';
@@ -47,15 +47,17 @@ const Blog = () => {
       day: '2-digit', month: 'long', year: 'numeric',
     });
 
+  const seo = usePageSeo('/blog');
+
   return (
     <>
       <Seo
         path="/blog"
-        title={STATIC_SEO['/blog'].title}
-        description={STATIC_SEO['/blog'].description}
+        title={seo.title}
+        description={seo.description}
         ogDescription="Artigos técnicos sobre boroscopia, inspeção visual remota e manutenção industrial."
         breadcrumbs={[{ name: 'Blog', path: '/blog' }]}
-        ready={!loading}
+        ready={!loading && !seo.loading}
       />
       <div className="min-h-screen bg-charcoal">
         <Header />

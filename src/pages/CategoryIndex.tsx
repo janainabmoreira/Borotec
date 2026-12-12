@@ -1,5 +1,5 @@
 import Seo from '@/seo/Seo';
-import { STATIC_SEO, sectionSeoFallback } from '@/seo/routes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ArrowRight, Wrench, Loader2 } from 'lucide-react';
@@ -19,7 +19,7 @@ const CategoryIndex = ({ sectionSlug }: { sectionSlug: string }) => {
   const sectionName = lines[0]?.section_name ?? (sectionSlug === 'boroscopios' ? 'Boroscópios' : sectionSlug);
   const isBoroscopios = sectionSlug === 'boroscopios';
 
-  const seo = STATIC_SEO[`/${sectionSlug}`] ?? sectionSeoFallback(sectionName);
+  const seo = usePageSeo(`/${sectionSlug}`, sectionName);
 
   return (
     <>
@@ -28,7 +28,7 @@ const CategoryIndex = ({ sectionSlug }: { sectionSlug: string }) => {
         title={seo.title}
         description={seo.description}
         breadcrumbs={[{ name: seo.breadcrumb ?? sectionName, path: `/${sectionSlug}` }]}
-        ready={!loading}
+        ready={!loading && !seo.loading}
       />
 
       <div className="min-h-screen bg-charcoal">
