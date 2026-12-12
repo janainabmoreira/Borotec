@@ -81,15 +81,6 @@ const Seo = ({
   const title = fitTitle(rawTitle);
   const description = fitDescription(rawDescription);
   const canonical = absoluteUrl(path);
-  const key = `${title}|${canonical}`;
-  const [committedKey, setCommittedKey] = useState<string | null>(null);
-  usePrerenderSignal(ready && committedKey === key);
-
-  const handleCommit = () => {
-    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (document.title === title && link?.href === canonical) setCommittedKey(key);
-  };
-
   const breadcrumbSchema = breadcrumbs?.length
     ? {
         '@context': 'https://schema.org',
@@ -104,6 +95,21 @@ const Seo = ({
     : null;
 
   const schemas = breadcrumbSchema ? [...jsonLd, breadcrumbSchema] : jsonLd;
+  const schemaJson = schemas.map((s) => JSON.stringify(s));
+
+  // O prerender só tira o snapshot depois que o Helmet aplicou ESTE head:
+  // título, canonical e os JSON-LD atuais. Sem conferir os schemas, uma lista
+  // que chega depois (ex.: ItemList dos produtos da linha) ficava de fora.
+  const key = `${title}|${canonical}|${schemaJson.join('').length}`;
+  const [committedKey, setCommittedKey] = useState<string | null>(null);
+  usePrerenderSignal(ready && committedKey === key);
+
+  const handleCommit = () => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const scripts = Array.from(document.querySelectorAll('script[type="application/ld+json"][data-rh]'), (el) => el.textContent ?? '');
+    const schemasOk = schemaJson.every((j) => scripts.includes(j));
+    if (document.title === title && link?.href === canonical && schemasOk) setCommittedKey(key);
+  };
   const finalOgTitle = ogTitle ?? title;
   const finalOgDescription = ogDescription ?? description;
 
@@ -131,7 +137,7 @@ const Seo = ({
         <meta key={m.property} property={m.property} content={m.content} />
       ))}
       {schemas.map((s, i) => (
-        <script key={i} type="application/ld+json">{JSON.stringify(s)}</script>
+        <script key={i} type="application/ld+json">{schemaJson[i]}</script>
       ))}
     </Helmet>
   );
