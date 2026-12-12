@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "deploy": "node scripts/deploy-local.mjs",
     "validate:dist": "node scripts/validate-dist.mjs",
-    "check:site": "node scripts/site-check.mjs"
+    "check:site": "node scripts/site-check.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
