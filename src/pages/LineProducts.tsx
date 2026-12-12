@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/Link';
 import Seo from '@/seo/Seo';
 import { withBrand } from '@/seo/routes';
+import { absoluteUrl } from '@/lib/urls';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -277,15 +278,31 @@ const LineProducts = () => {
           { name: line.section_name, path: `/${line.section_slug}` },
           { name: line.name, path: line.path },
         ]}
-        jsonLd={faqs.length ? [{
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: faqs.map(f => ({
-            '@type': 'Question',
-            name: f.question,
-            acceptedAnswer: { '@type': 'Answer', text: f.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') },
-          })),
-        }] : undefined}
+        jsonLd={[
+          // Lista de TODOS os produtos da linha (não só os filtrados): diz ao
+          // Google e às IAs quais modelos a página reúne, com o link de cada um.
+          ...(products.length ? [{
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: heroTitle,
+            numberOfItems: products.length,
+            itemListElement: products.map((p, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: p.name,
+              url: absoluteUrl(`${line.path}/${p.id}`),
+            })),
+          }] : []),
+          ...(faqs.length ? [{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(f => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') },
+            })),
+          }] : []),
+        ]}
         ready={!loadingProducts}
       />
 

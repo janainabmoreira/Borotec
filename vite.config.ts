@@ -5,6 +5,7 @@ import fs from "fs";
 import { componentTagger } from "lovable-tagger";
 import { fetchBuildRoutes } from "./scripts/buildRoutes.mjs";
 import { buildSitemapXml } from "./scripts/generateSitemap.mjs";
+import { buildLlmsTxt } from "./scripts/generateLlms.mjs";
 
 // Writes dist/sitemap.xml from the routes resolved at build time.
 //
@@ -29,6 +30,20 @@ function sitemapPlugin(sitemapEntries) {
   };
 }
 
+// Writes dist/llms.txt (guia para IAs) com linhas, produtos e posts ativos.
+// Se o Supabase falhar, fica o public/llms.txt copiado pelo Vite.
+function llmsPlugin(llmsTxt) {
+  return {
+    name: "borotec:llms",
+    apply: "build",
+    enforce: "post",
+    closeBundle() {
+      if (!llmsTxt) return;
+      fs.writeFileSync(path.join(__dirname, "dist", "llms.txt"), llmsTxt);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => {
   const isProd = mode === "production";
@@ -46,6 +61,10 @@ export default defineConfig(async ({ mode }) => {
     });
 
     plugins.push(sitemapPlugin(sitemapEntries));
+    plugins.push(llmsPlugin(await buildLlmsTxt({
+      supabaseUrl: env.VITE_SUPABASE_URL,
+      supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY,
+    })));
   }
 
   return {
