@@ -33,6 +33,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { validateDist, printValidation } from "./validate-dist.mjs";
 import { CURL, runSiteCheck } from "./site-check.mjs";
+import { pingIndexNow } from "./indexnow.mjs";
 
 const projectDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(projectDir, "dist");
@@ -365,6 +366,12 @@ async function main() {
 
   step(7, "Testes no site no ar");
   if (!runSiteCheck()) fail("o deploy subiu, mas há testes falhando — veja a tabela acima.");
+  try {
+    const r = await pingIndexNow();
+    console.log(`\nIndexNow (Bing): ${r.count} URLs avisadas (HTTP ${r.status}).`);
+  } catch (e) {
+    console.log(`\nIndexNow (Bing) não respondeu: ${e.message} — o deploy está OK; rode depois: npm run indexnow`);
+  }
   console.log("\n✓ Deploy concluído.");
 }
 
