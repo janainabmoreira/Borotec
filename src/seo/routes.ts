@@ -111,4 +111,5 @@ export const WHATSAPP_INTEREST: Record<string, string> = {
   '/detector-de-gas/linha-multigas/detector-multigas-portatil': 'de detector multigás',
   '/detector-de-gas/linha-monogas/detector-monogas-portatil': 'de detector monogás',
   '/detector-de-gas/linha-fixa/detector-de-gas-fixo': 'de detector de gás fixo',
+  '/detector-de-gas/saneamento-e-ete': 'de detector de gás para saneamento e ETE',
 };

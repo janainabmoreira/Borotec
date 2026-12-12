@@ -71,6 +71,10 @@ export async function buildLlmsTxt({ supabaseUrl, supabaseAnonKey }) {
     }
   }
 
+  out.push("## Aplicações\n");
+  out.push(`- [Detector de gás para saneamento e ETE](${url("detector-de-gas/saneamento-e-ete")}): gases (H2S, metano, O2, CO, cloro), limites da NR-15 e NR-33 e detectores indicados para redes de esgoto, elevatórias e ETEs.`);
+  out.push("");
+
   out.push("## Guias técnicos (blog)\n");
   for (const p of posts) out.push(`- [${p.title}](${url(`blog/${p.id}`)}): ${clean(p.excerpt)}`);
   out.push(`- [Todos os artigos](${url("blog")})`);

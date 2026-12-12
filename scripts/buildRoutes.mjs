@@ -15,6 +15,7 @@ const STATIC_META = {
   '/contato': { changefreq: 'monthly', priority: '0.7' },
   '/privacidade': { changefreq: 'yearly', priority: '0.3' },
   '/blog': { changefreq: 'weekly', priority: '0.8' },
+  '/detector-de-gas/saneamento-e-ete': { changefreq: 'monthly', priority: '0.8' },
 };
 
 export async function fetchBuildRoutes({ supabaseUrl, supabaseAnonKey }) {

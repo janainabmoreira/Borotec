@@ -139,6 +139,31 @@ const CategoryIndex = ({ sectionSlug }: { sectionSlug: string }) => {
             </div>
           </section>
 
+          {/* Páginas de aplicação da seção */}
+          {sectionSlug === 'detector-de-gas' && (
+            <section className="py-12 bg-charcoal border-t border-primary-foreground/5">
+              <div className="container-wide mx-auto px-4 md:px-8">
+                <h2 className="font-heading text-2xl md:text-3xl font-bold text-primary-foreground mb-6">
+                  Detectores por aplicação
+                </h2>
+                <Link
+                  to="/detector-de-gas/saneamento-e-ete"
+                  className="group flex items-center justify-between gap-4 max-w-2xl p-6 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 hover:border-accent/50 transition-colors"
+                >
+                  <div>
+                    <h3 className="font-heading text-lg font-bold text-primary-foreground group-hover:text-accent transition-colors">
+                      Saneamento e ETE
+                    </h3>
+                    <p className="font-body text-sm text-primary-foreground/60">
+                      H2S, metano e falta de oxigênio em redes de esgoto, elevatórias e estações de tratamento.
+                    </p>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-accent shrink-0" />
+                </Link>
+              </div>
+            </section>
+          )}
+
           {/* CTA */}
           <section className="py-16 bg-navy-dark/30">
             <div className="container-wide mx-auto px-4 md:px-8">

@@ -22,6 +22,8 @@ import AdminProductForm from "./pages/AdminProductForm";
 import AdminBlogForm from "./pages/AdminBlogForm";
 import AdminLineForm from "./pages/AdminLineForm";
 import SlugRouter from "./pages/SlugRouter";
+import SectorPage from "./pages/SectorPage";
+import { SANEAMENTO } from "@/content/setores/saneamento";
 import { supabase } from "@/lib/supabase";
 
 const queryClient = new QueryClient();
@@ -88,6 +90,7 @@ const App = () => (
             <Route path="/contato" element={<Contact />} />
             <Route path="/privacidade" element={<PrivacyPolicy />} />
             <Route path="/busca" element={<Search />} />
+            <Route path={SANEAMENTO.path} element={<SectorPage content={SANEAMENTO} />} />
 
             {/* /produtos/* e /tubulacoes/* foram desativados (410 no .htaccess);
                 todo produto vive em /<linha>/<produto>/. */}
