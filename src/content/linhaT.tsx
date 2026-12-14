@@ -32,7 +32,7 @@ export const LINHA_T_FAQS = [
   {
     question: 'Qual o comprimento de cabo da Linha T?',
     answer:
-      'O BT-1000 é fornecido com cabo de 10, 30, 50, 100 ou 120 metros. O BT-1001 trabalha com cabo de até 30 metros; confirme com a equipe técnica as opções de comprimento disponíveis.',
+      'O BT-1000 é fornecido com cabo de 10, 30, 50, 100 ou 120 metros. O BT-1001 é fornecido com cabo de 20 ou 30 metros.',
   },
   {
     question: 'Qual o menor diâmetro de tubulação que os modelos inspecionam?',
@@ -52,7 +52,7 @@ export const LINHA_T_FAQS = [
   {
     question: 'Qual a diferença entre o BT-1000 e o BT-1001?',
     answer:
-      'O BT-1000 é indicado para percursos longos, com cabo de até 120 m, cabeça de 17 ou 23 mm e monitor de 4,3". O BT-1001 tem câmera dupla com visão 360° da parede, cabeça de 23 mm, cabo de até 30 m e monitor de 7".',
+      'O BT-1000 é indicado para percursos longos, com cabo de até 120 m, cabeça de 17 ou 23 mm e monitor de 4,3". O BT-1001 tem câmera dupla com visão 360° da parede, cabeça de 23 mm, cabo de 20 ou 30 m e monitor de 7".',
   },
 ];
 
@@ -84,7 +84,7 @@ const ROWS: Row[] = [
     id: BT1001,
     model: 'BT-1001',
     application: 'Esgoto, drenagem, tubos de pressão e dutos em que é preciso ver toda a parede interna',
-    length: `Até 30 m (opções: ${CONSULTE.toLowerCase()})`,
+    length: '20 ou 30 m',
     head: 'Aço inoxidável, Ø 23 mm, rotativa, câmera dupla 1080p',
     cable: 'Fibra de vidro, Ø 6 mm, rígido (cabo de empurrar)',
     view: 'Câmera dupla com visão 360° da parede',
@@ -137,7 +137,7 @@ const LinhaTGuide = ({ onWhatsApp }: { onWhatsApp: () => void }) => (
         <strong className="text-primary-foreground">Resposta curta:</strong> escolha pelo diâmetro interno e pela menor
         abertura de acesso, pela distância real até o trecho a inspecionar e pela quantidade de curvas. Para percursos
         longos, avalie o BT-1000 (cabo de até 120 m). Quando for preciso ver toda a parede interna em uma passagem,
-        avalie o BT-1001 (câmera dupla com visão 360°, até 30 m).
+        avalie o BT-1001 (câmera dupla com visão 360°, cabo de 20 ou 30 m).
       </p>
       <p className="font-body text-base text-primary-foreground/70 leading-relaxed mb-6">
         Antes de pedir a cotação, levante estas cinco informações:
@@ -166,7 +166,7 @@ const LinhaTGuide = ({ onWhatsApp }: { onWhatsApp: () => void }) => (
         <p>
           <Link to={`/linha-t/${BT1001}`} className="text-cyan font-semibold hover:underline">BT-1001</Link>:
           quando o objetivo é examinar a parede interna (trincas, corrosão, juntas, solda) sem girar a sonda a cada
-          metro. A câmera dupla mostra a parede em volta, com cabeça de 23 mm e cabo de até 30 m.
+          metro. A câmera dupla mostra a parede em volta, com cabeça de 23 mm e cabo de 20 ou 30 m.
         </p>
         <p>
           <strong className="text-primary-foreground">Encaminhe para avaliação técnica</strong> quando o diâmetro
