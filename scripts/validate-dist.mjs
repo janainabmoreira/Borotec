@@ -54,8 +54,15 @@ export function validateDist(distDir) {
     if (!routeSet.has(r)) problems.push(`${r}: está no sitemap mas não foi pré-renderizada`);
   }
 
+  // Página desativada em /admin → Páginas: o prerender grava nela o próprio
+  // app-shell (noindex, sem canonical) e ela fica fora do sitemap.
+  const shellHtml = fs.readFileSync(path.join(distDir, "app-shell.html"), "utf8");
   for (const r of routes) {
     const html = fs.readFileSync(path.join(distDir, r, "index.html"), "utf8");
+    if (html === shellHtml) {
+      if (sitemap.includes(SITE_URL + r)) problems.push(`${r}: desativada mas está no sitemap`);
+      continue;
+    }
     const head = html.split("</head>")[0];
     const exp = SITE_URL + r;
     const p = [];

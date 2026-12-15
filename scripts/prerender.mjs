@@ -118,7 +118,7 @@ async function main() {
   }
 
   const env = loadEnv("production", projectDir, "");
-  const { routes } = await fetchBuildRoutes({
+  const { routes, hiddenRoutes = [] } = await fetchBuildRoutes({
     supabaseUrl: env.VITE_SUPABASE_URL,
     supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY,
   });
@@ -200,7 +200,16 @@ async function main() {
 
   // app-shell.html publicado = base + noindex (página de 404 do .htaccess).
   if (!baseHtml.includes("<head>")) throw new Error("base HTML sem <head> — não dá para inserir o noindex no app-shell.html");
-  fs.writeFileSync(shellFile, baseHtml.replace("<head>", `<head>\n    ${NOINDEX_META}`));
+  const shellHtml = baseHtml.replace("<head>", `<head>\n    ${NOINDEX_META}`);
+  fs.writeFileSync(shellFile, shellHtml);
+  // Páginas desativadas no admin: o app-shell (noindex) sobrescreve o HTML
+  // antigo no servidor; no navegador a página mostra a 404.
+  for (const route of hiddenRoutes) {
+    const outputPath = routeOutputPath(route);
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(outputPath, shellHtml);
+    console.log(`[prerender] off  ${route} (desativada no admin) -> app-shell noindex`);
+  }
   fs.rmSync(renderShellFile, { force: true });
 
   console.log(`[prerender] done: ${succeeded} ok, ${failedRoutes.length} failed, ${Date.now() - start}ms total`);

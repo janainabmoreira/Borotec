@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Globe, Loader2, RotateCcw, Save, Check, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useProductLines } from '@/hooks/useProductLines';
-import { defaultPageSeo, fetchPageSeo, type PageSeoRow } from '@/hooks/usePageSeo';
+import { defaultPageSeo, fetchPageSeo, TOGGLEABLE_PAGES, type PageSeoRow } from '@/hooks/usePageSeo';
 
 // SEO (title e description) das páginas centrais do site. Produtos, linhas e
 // artigos têm o SEO no próprio formulário; aqui ficam só as páginas-chave.
@@ -18,6 +18,7 @@ const FIXED_BEFORE: PageDef[] = [
   { path: '/', label: 'Página inicial', hint: 'Home do site' },
 ];
 const FIXED_AFTER: PageDef[] = [
+  { path: '/aplicacoes', label: 'Aplicações', hint: 'Setores atendidos (saneamento etc.)' },
   { path: '/blog', label: 'Blog', hint: 'Lista de artigos' },
   { path: '/sobre', label: 'Sobre', hint: 'Página institucional' },
   { path: '/contato', label: 'Contato', hint: 'Formulário e canais de atendimento' },
@@ -86,6 +87,20 @@ const PagesSeoTab = () => {
     setTimeout(() => setSaved(s => (s === path ? null : s)), 2500);
   };
 
+  const toggleHidden = async (path: string, hidden: boolean) => {
+    const msg = hidden
+      ? 'Desativar esta página? Ela sai do menu, do rodapé e do sitemap, e o endereço passa a mostrar "página não encontrada".'
+      : 'Reativar esta página? Ela volta ao menu, ao rodapé e ao sitemap.';
+    if (!confirm(msg)) return;
+    setSaving(path); setError(null);
+    const { error: err } = await supabase.from('page_seo').upsert({ path, hidden });
+    setSaving(null);
+    if (err) { setError(`Não foi possível alterar ${path}: ${err.message}`); return; }
+    await load();
+    setSaved(path);
+    setTimeout(() => setSaved(s => (s === path ? null : s)), 2500);
+  };
+
   const restore = (path: string) => {
     if (!confirm('Voltar esta página para o texto padrão do site?')) return;
     const empty = { title: '', description: '' };
@@ -131,6 +146,8 @@ const PagesSeoTab = () => {
           const shownTitle = d.title.trim() || def.title;
           const shownDesc = d.description.trim() || def.description;
           const custom = !!(rows[path]?.seo_title || rows[path]?.seo_description);
+          const toggleable = TOGGLEABLE_PAGES.includes(path);
+          const hidden = !!rows[path]?.hidden;
           return (
             <div key={path} className="bg-navy-dark/40 border border-primary-foreground/10 rounded-2xl p-5 md:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -140,12 +157,35 @@ const PagesSeoTab = () => {
                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${custom ? 'bg-cyan/15 text-cyan' : 'bg-primary-foreground/10 text-primary-foreground/50'}`}>
                       {custom ? 'Personalizado' : 'Texto padrão'}
                     </span>
+                    {toggleable && (
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${hidden ? 'bg-red-400/15 text-red-300' : 'bg-emerald-400/15 text-emerald-300'}`}>
+                        {hidden ? 'Desativada' : 'No ar'}
+                      </span>
+                    )}
                   </h2>
                   <p className="text-primary-foreground/40 text-xs mt-0.5">{hint} · <span className="font-mono">{path}</span></p>
                 </div>
-                <Link to={path} target="_blank" className="flex items-center gap-1.5 text-xs text-primary-foreground/50 hover:text-cyan">
-                  <ExternalLink className="w-3.5 h-3.5" /> Ver página
-                </Link>
+                <div className="flex items-center gap-4">
+                  {toggleable && (
+                    <label className="flex items-center gap-2 text-xs text-primary-foreground/70 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={!hidden}
+                        disabled={saving === path || tableMissing}
+                        onChange={e => toggleHidden(path, !e.target.checked)}
+                        className="peer sr-only"
+                      />
+                      <span className={`relative inline-block w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-cyan ${hidden ? 'bg-primary-foreground/20' : 'bg-emerald-500'}`}>
+                        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${hidden ? '' : 'translate-x-4'}`} />
+                      </span>
+                      Página ativa
+                    </label>
+                  )}
+                  <Link to={path} target="_blank" className="flex items-center gap-1.5 text-xs text-primary-foreground/50 hover:text-cyan">
+                    <ExternalLink className="w-3.5 h-3.5" /> Ver página
+                  </Link>
+                </div>
               </div>
 
               <label className="block mb-4">

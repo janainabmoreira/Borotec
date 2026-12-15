@@ -15,6 +15,7 @@ const STATIC_META = {
   '/contato': { changefreq: 'monthly', priority: '0.7' },
   '/privacidade': { changefreq: 'yearly', priority: '0.3' },
   '/blog': { changefreq: 'weekly', priority: '0.8' },
+  '/aplicacoes': { changefreq: 'monthly', priority: '0.7' },
   '/detector-de-gas/saneamento-e-ete': { changefreq: 'monthly', priority: '0.8' },
 };
 
@@ -34,10 +35,27 @@ export async function fetchBuildRoutes({ supabaseUrl, supabaseAnonKey }) {
 
   if (!supabaseUrl || !supabaseAnonKey) {
     console.warn('[build-routes] VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY not set — prerendering static routes only.');
-    return buildResult(routes, products, blogPosts, sitemapMeta);
+    return buildResult(routes, products, blogPosts, sitemapMeta, []);
   }
 
   const headers = { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` };
+
+  // Páginas desativadas em /admin → Páginas (page_seo.hidden): saem do
+  // prerender e do sitemap. O prerender grava o app-shell (404, noindex) no
+  // lugar do HTML antigo, porque o deploy não apaga arquivos do servidor.
+  const hiddenRoutes = [];
+  try {
+    const hiddenRes = await fetch(`${supabaseUrl}/rest/v1/page_seo?select=path&hidden=eq.true`, { headers });
+    if (hiddenRes.ok) {
+      for (const { path } of await hiddenRes.json()) {
+        if (routes.delete(path)) hiddenRoutes.push(path);
+      }
+    } else {
+      console.warn(`[build-routes] Supabase page_seo fetch failed: HTTP ${hiddenRes.status}`);
+    }
+  } catch (err) {
+    console.warn('[build-routes] Supabase page_seo fetch threw — keeping all static routes.', err);
+  }
 
   try {
     const linesRes = await fetch(`${supabaseUrl}/rest/v1/product_lines?select=id,path,category,section_slug,updated_at&active=eq.true`, { headers });
@@ -125,15 +143,15 @@ export async function fetchBuildRoutes({ supabaseUrl, supabaseAnonKey }) {
     console.warn('[build-routes] Supabase blog_posts fetch threw — continuing without DB posts.', err);
   }
 
-  return buildResult(routes, products, blogPosts, sitemapMeta);
+  return buildResult(routes, products, blogPosts, sitemapMeta, hiddenRoutes);
 }
 
-function buildResult(routes, products, blogPosts, sitemapMeta) {
+function buildResult(routes, products, blogPosts, sitemapMeta, hiddenRoutes) {
   const sitemapEntries = Array.from(routes).map((path) => ({
     // Com barra final — mesma regra de src/lib/urls.ts (o Apache redireciona
     // /rota → /rota/, então essa é a URL final de cada página).
     loc: `https://borotec.com.br${path.endsWith('/') ? path : `${path}/`}`,
     ...(sitemapMeta.get(path) ?? { lastmod: TODAY, changefreq: 'monthly', priority: '0.5' }),
   }));
-  return { routes: Array.from(routes), products, blogPosts, sitemapEntries };
+  return { routes: Array.from(routes), products, blogPosts, sitemapEntries, hiddenRoutes };
 }

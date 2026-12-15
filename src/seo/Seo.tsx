@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { usePrerenderSignal } from '@/hooks/usePrerenderSignal';
-import { absoluteUrl } from '@/lib/urls';
+import { absoluteUrl, absoluteAssetUrl } from '@/lib/urls';
 import { DEFAULT_OG_IMAGE } from '@/seo/routes';
 
 export interface Crumb {
@@ -69,7 +69,7 @@ const Seo = ({
   description: rawDescription,
   ogTitle,
   ogDescription,
-  ogImage = DEFAULT_OG_IMAGE,
+  ogImage: rawOgImage = DEFAULT_OG_IMAGE,
   ogImageAlt,
   ogType = 'website',
   noindex = false,
@@ -79,6 +79,7 @@ const Seo = ({
   ready = true,
 }: SeoProps) => {
   const title = fitTitle(rawTitle);
+  const ogImage = rawOgImage === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE : absoluteAssetUrl(rawOgImage);
   const description = fitDescription(rawDescription);
   const canonical = absoluteUrl(path);
   const breadcrumbSchema = breadcrumbs?.length

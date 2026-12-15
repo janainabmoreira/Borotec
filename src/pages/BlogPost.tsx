@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link } from '@/components/Link';
-import { absoluteUrl } from '@/lib/urls';
+import { absoluteUrl, absoluteAssetUrl } from '@/lib/urls';
 import Seo from '@/seo/Seo';
 import { withBrand } from '@/seo/routes';
 import Header from '@/components/Header';
@@ -222,7 +222,7 @@ const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
     '@type': 'Article',
     headline: post.title,
     description: post.excerpt,
-    image: post.image,
+    image: post.image ? absoluteAssetUrl(post.image) : undefined,
     datePublished: post.date,
     author: { '@type': 'Organization', name: 'BOROTEC Industrial' },
     publisher: { '@type': 'Organization', name: 'BOROTEC Industrial', url: 'https://borotec.com.br' },

@@ -2,10 +2,12 @@ import { Link } from '@/components/Link';
 import { Instagram, Linkedin, Youtube, Clock, MapPin, Phone, Mail } from 'lucide-react';
 import { useWhatsAppMessage, WHATSAPP_FALLBACK_URL } from '@/hooks/useWhatsAppMessage';
 import { useProductLines, groupLinesBySection } from '@/hooks/useProductLines';
+import { useHiddenPages } from '@/hooks/usePageSeo';
 
 const quickLinks = [
   { label: 'Início',       to: '/' },
   { label: 'Sobre Nós',    to: '/sobre' },
+  { label: 'Aplicações',   to: '/aplicacoes' },
   { label: 'Blog',         to: '/blog' },
 ];
 
@@ -40,6 +42,7 @@ const IconBadge = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Footer = () => {
+  const hiddenPages = useHiddenPages();
   const currentYear = new Date().getFullYear();
   const { lines } = useProductLines();
   const { openWhatsApp } = useWhatsAppMessage();
@@ -67,7 +70,7 @@ const Footer = () => {
             </Link>
             <p className="font-body text-xs text-primary-foreground/55 leading-relaxed">
               Especialistas em boroscópios, videoscópios, câmeras termográficas e detectores de gás há mais de 20 anos.
-              Atendimento personalizado para inspeção industrial em todo o Brasil.
+              Venda, aluguel e calibração de detectores de gás com certificado, com atendimento em todo o Brasil.
             </p>
             <div className="flex gap-2">
               <a href="https://www.instagram.com/borotecindustrial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram BOROTEC"
@@ -91,7 +94,7 @@ const Footer = () => {
               Links Rápidos
             </h4>
             <ul className="space-y-2.5">
-              {quickLinks.map(({ label, to }) => (
+              {quickLinks.filter(({ to }) => !hiddenPages.has(to)).map(({ label, to }) => (
                 <li key={label}>
                   <Link to={to} className={navLink}>
                     <span className="w-1 h-1 bg-cyan/40 rounded-full group-hover:bg-cyan transition-colors shrink-0" />
