@@ -6,6 +6,7 @@ import { pushFormSubmit } from '@/lib/tracking';
 import Seo from '@/seo/Seo';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import Header from '@/components/Header';
+import HowWeWorkSection from '@/components/HowWeWorkSection';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -391,6 +392,8 @@ const Contact = () => {
             </div>
           </div>
         </section>
+
+        <HowWeWorkSection compact />
 
         {/* Map */}
         <section id="map" className="h-96 bg-navy-dark/50 relative">

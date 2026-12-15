@@ -36,12 +36,13 @@ export async function buildLlmsTxt({ supabaseUrl, supabaseAnonKey }) {
     return r.json();
   };
 
-  let lines, products, posts;
+  let lines, products, posts, hidden;
   try {
-    [lines, products, posts] = await Promise.all([
+    [lines, products, posts, hidden] = await Promise.all([
       get("product_lines?select=name,badge,path,section_slug,category,seo_description,sort_order&active=eq.true&order=sort_order.asc"),
       get("products?select=id,name,category,seo_description,description&active=eq.true&order=name.asc"),
       get("blog_posts?select=id,title,excerpt,date&active=eq.true&order=date.desc"),
+      get("page_seo?select=path&hidden=eq.true").catch(() => []),
     ]);
   } catch (err) {
     console.warn(`[llms] Supabase indisponível (${err.message}) — mantendo public/llms.txt.`);
@@ -72,6 +73,7 @@ export async function buildLlmsTxt({ supabaseUrl, supabaseAnonKey }) {
   }
 
   out.push("## Aplicações\n");
+  if (!hidden.some((h) => h.path === "/aplicacoes")) out.push(`- [Todas as aplicações](${url("aplicacoes")})`);
   out.push(`- [Detector de gás para saneamento e ETE](${url("detector-de-gas/saneamento-e-ete")}): gases (H2S, metano, O2, CO, cloro), limites da NR-15 e NR-33 e detectores indicados para redes de esgoto, elevatórias e ETEs.`);
   out.push("");
 

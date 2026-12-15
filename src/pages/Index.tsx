@@ -5,6 +5,7 @@ import { useProductLines } from '@/hooks/useProductLines';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
 import DifferentialsSection from '@/components/DifferentialsSection';
+import HowWeWorkSection from '@/components/HowWeWorkSection';
 import FeaturedProductsSection from '@/components/FeaturedProductsSection';
 import AboutSection from '@/components/AboutSection';
 import ClientsSection from '@/components/ClientsSection';
@@ -76,6 +77,7 @@ const localBusinessSchema = {
     opens: '08:00',
     closes: '18:00',
   },
+  paymentAccepted: 'Pix, transferência bancária, boleto, boleto faturado, cartão de crédito',
   sameAs: [
     'https://www.instagram.com/borotecindustrial/',
     'https://www.linkedin.com/company/borotec-industrial',
@@ -107,6 +109,7 @@ const Index = () => {
           <HeroSection />
           <FeaturedProductsSection />
           <DifferentialsSection />
+          <HowWeWorkSection />
           <AboutSection />
           <ClientsSection />
           <CTASection />

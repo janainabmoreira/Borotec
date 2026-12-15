@@ -63,6 +63,12 @@ export const STATIC_SEO: Record<string, SeoEntry> = {
     noindex: true,
     breadcrumb: 'Política de Privacidade',
   },
+  '/aplicacoes': {
+    title: 'Aplicações: Inspeção e Detecção de Gás | BOROTEC',
+    description:
+      'Veja como boroscópios, câmeras termográficas e detectores de gás da BOROTEC são usados em cada setor, com os modelos indicados para cada aplicação.',
+    breadcrumb: 'Aplicações',
+  },
   '/blog': {
     title: 'Blog de Inspeção Industrial | BOROTEC',
     description:

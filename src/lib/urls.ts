@@ -29,6 +29,13 @@ export function normalizeSlug(slug: string): string {
 }
 
 // "/linha-t" → "https://borotec.com.br/linha-t/"
+// URL absoluta de um arquivo (imagem etc.), sem barra final: og:image e
+// schema.org precisam do endereço completo para o WhatsApp/LinkedIn/Google.
+export function absoluteAssetUrl(src: string): string {
+  if (/^https?:\/\//i.test(src)) return src;
+  return `${SITE_URL}/${src.replace(/^\/+/, '')}`;
+}
+
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${withSlash(path)}`;
 }

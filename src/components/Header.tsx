@@ -9,6 +9,7 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProductPath } from '@/lib/productLines';
 import { useProductLines, groupLinesBySection } from '@/hooks/useProductLines';
 import { ICON_MAP } from '@/lib/iconMap';
+import { useHiddenPages } from '@/hooks/usePageSeo';
 
 type DbProduct = { id: string; name: string; category: string; image_url: string | null };
 type DbPostHit = { id: string; title: string; excerpt: string; category: string; image: string };
@@ -91,11 +92,13 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const hiddenPages = useHiddenPages();
   const trailingLinks = [
+    { label: 'Aplicações', path: '/aplicacoes' },
     { label: 'Blog', path: '/blog' },
     { label: 'Sobre', path: '/sobre' },
     { label: 'Contato', path: '/contato' },
-  ];
+  ].filter((l) => !hiddenPages.has(l.path));
 
   const currentPath = stripSlash(location.pathname);
   const isActive = (path: string) => currentPath === path;
@@ -109,18 +112,18 @@ const Header = () => {
           ? 'bg-charcoal/95 backdrop-blur-md shadow-lg'
           : 'bg-transparent'
       }`}>
-        <div className="container-wide mx-auto px-4 md:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8">
+          <div className="flex items-center justify-between gap-6 h-20">
             {/* Logo */}
-            <Link to="/" className="flex items-center">
+            <Link to="/" className="flex items-center shrink-0">
               <img src={logo} alt="BOROTEC Industrial" className="h-16 md:h-20 w-auto object-contain" />
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden xl:flex items-center gap-5 2xl:gap-7">
               <Link
                 to="/"
-                className={`font-body text-sm font-medium transition-all duration-300 hover:text-accent ${
+                className={`font-body text-sm font-medium whitespace-nowrap transition-all duration-300 hover:text-accent ${
                   isActive('/') ? 'text-accent' : 'text-primary-foreground/90'
                 }`}
               >
@@ -137,7 +140,7 @@ const Header = () => {
                 >
                   <Link
                     to={`/${section.slug}`}
-                    className={`font-body text-sm font-medium transition-all duration-300 hover:text-accent flex items-center gap-1 ${
+                    className={`font-body text-sm font-medium whitespace-nowrap transition-all duration-300 hover:text-accent flex items-center gap-1 ${
                       isSectionActive(section.slug) ? 'text-accent' : 'text-primary-foreground/90'
                     }`}
                   >
@@ -194,7 +197,7 @@ const Header = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`font-body text-sm font-medium transition-all duration-300 hover:text-accent ${
+                  className={`font-body text-sm font-medium whitespace-nowrap transition-all duration-300 hover:text-accent ${
                     isActive(link.path) ? 'text-accent' : 'text-primary-foreground/90'
                   }`}
                 >
@@ -204,11 +207,11 @@ const Header = () => {
             </nav>
 
             {/* CTA & Cart */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 shrink-0">
               {/* Desktop Search */}
-              <div className="hidden md:block relative" ref={searchRef}>
+              <div className="hidden xl:block relative" ref={searchRef}>
                 <form onSubmit={handleSearchSubmit}>
-                  <div className="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-3 py-2 w-52 focus-within:w-64 focus-within:border-cyan/50 focus-within:bg-white/15 transition-all duration-300 backdrop-blur-sm">
+                  <div className="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-3 py-2 w-44 focus-within:w-56 2xl:w-52 2xl:focus-within:w-64 focus-within:border-cyan/50 focus-within:bg-white/15 transition-all duration-300 backdrop-blur-sm">
                     <Search className="w-4 h-4 text-cyan shrink-0" />
                     <input
                       type="text"
@@ -303,13 +306,13 @@ const Header = () => {
                 )}
               </div>
 
-              <Button variant="cta" className="hidden md:flex" asChild>
+              <Button variant="cta" className="hidden md:flex xl:hidden min-[1340px]:flex" asChild>
                 <Link to="/contato">Solicite um Orçamento</Link>
               </Button>
 
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="md:hidden p-2 text-primary-foreground"
+                className="xl:hidden p-2 text-primary-foreground"
               >
                 {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -318,7 +321,7 @@ const Header = () => {
 
           {/* Mobile Navigation */}
           {isMenuOpen && (
-            <nav className="md:hidden pb-6 animate-fade-in bg-charcoal/95 backdrop-blur-md -mx-4 px-4 rounded-b-2xl">
+            <nav className="xl:hidden pb-6 animate-fade-in bg-charcoal/95 backdrop-blur-md -mx-4 px-4 rounded-b-2xl">
               <div className="flex flex-col gap-4 pt-4">
                 <Link
                   to="/"
